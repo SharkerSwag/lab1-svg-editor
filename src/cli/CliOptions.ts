@@ -8,6 +8,7 @@ export class CliOptions {
   readonly script: string | undefined;
   readonly config: string | undefined;
   readonly builtinOnly: boolean;
+  readonly codePlugins: boolean;
   readonly help: boolean;
 
   constructor(args: readonly string[]) {
@@ -17,11 +18,15 @@ export class CliOptions {
         preview: { type: 'boolean' }, 'no-open': { type: 'boolean' },
         file: { type: 'string' }, copy: { type: 'string' }, script: { type: 'string' },
         help: { type: 'boolean', short: 'h' }, config: { type: 'string' }, 'builtin-only': { type: 'boolean' },
+        'code-plugins': { type: 'boolean' },
       },
     });
     if (values.file !== undefined && values.copy !== undefined) { throw new Error('--file and --copy cannot be used together'); }
     if (values.config !== undefined && values['builtin-only']) {
       throw new Error('--config and --builtin-only cannot be used together');
+    }
+    if (values['code-plugins'] && (values.config !== undefined || values['builtin-only'])) {
+      throw new Error('--code-plugins cannot be combined with --config or --builtin-only');
     }
     for (const path of [values.file, values.copy, values.script, values.config]) {
       if (path !== undefined && path.trim() === '') { throw new Error('file paths must not be empty'); }
@@ -33,6 +38,7 @@ export class CliOptions {
     this.script = values.script;
     this.config = values.config;
     this.builtinOnly = values['builtin-only'] ?? false;
+    this.codePlugins = values['code-plugins'] ?? false;
     this.help = values.help ?? false;
   }
 

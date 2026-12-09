@@ -69,7 +69,7 @@ try {
   else {
     const loader = new PluginLoader(activator, (line) => process.stderr.write(line + '\n'));
     if (options.config !== undefined) { await loader.loadConfig(options.config); }
-    else if (!options.builtinOnly) { await loader.loadCode(CodePlugins.list); }
+    else if (options.codePlugins) { await loader.loadCode(CodePlugins.list); }
     if (options.file !== undefined) { process.stdout.write(registry.execute('read', [options.file]) + '\n'); }
     if (options.copy !== undefined) {
       const loaded = storage.read(options.copy);
