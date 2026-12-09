@@ -1,4 +1,5 @@
 import { CommandRegistry } from './application/CommandRegistry.js';
+import { BuiltinShapes } from './assembly/BuiltinShapes.js';
 import { EditorApplication } from './application/EditorApplication.js';
 import { EditorSession } from './application/EditorSession.js';
 import { Cli } from './cli/Cli.js';
@@ -13,6 +14,7 @@ import { TreeCommand } from './commands/TreeCommand.js';
 import { UndoCommand } from './commands/UndoCommand.js';
 import { SaveCommand } from './commands/SaveCommand.js';
 import { FileDocumentStorage } from './io/FileDocumentStorage.js';
+import { SvgReader } from './io/SvgReader.js';
 import { MoveCommand } from './commands/MoveCommand.js';
 import { ScaleCommand } from './commands/ScaleCommand.js';
 import { SetCommand } from './commands/SetCommand.js';
@@ -29,7 +31,8 @@ import { LivePreview } from './io/LivePreview.js';
 import { BrowserLauncher } from './io/BrowserLauncher.js';
 import { CommandFile } from './io/CommandFile.js';
 
-const storage = new FileDocumentStorage();
+const shapeFactory = BuiltinShapes.createFactory();
+const storage = new FileDocumentStorage(new SvgReader(shapeFactory));
 const session = new EditorSession(storage);
 const registry = new CommandRegistry();
 registry.register([
@@ -37,7 +40,7 @@ registry.register([
   new InitCommand(session),
   new CanvasCommand(session),
   new SaveCommand(session),
-  new CreateCommand(session),
+  new CreateCommand(session, shapeFactory),
   new TreeCommand(session),
   new ShowCommand(session),
   new UndoCommand(session),

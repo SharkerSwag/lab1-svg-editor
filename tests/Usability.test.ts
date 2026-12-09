@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough, Readable } from 'node:stream';
 import { test } from 'node:test';
+import { BuiltinShapes } from '../src/assembly/BuiltinShapes.js';
 import { setImmediate } from 'node:timers/promises';
 import { CommandRegistry } from '../src/application/CommandRegistry.js';
 import { EditorApplication } from '../src/application/EditorApplication.js';
@@ -50,11 +51,11 @@ test('unsaved state follows edits, exact undo to the saved snapshot, redo, faile
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const file = join(directory, 'original.svg');
   const copy = join(directory, 'copy.svg');
-  const session = new EditorSession(new FileDocumentStorage());
+  const session = new EditorSession(new FileDocumentStorage(new SvgReader(BuiltinShapes.createFactory())));
   assert.equal(session.hasUnsavedChanges, false);
   new InitCommand(session).execute([]);
   assert.equal(session.hasUnsavedChanges, true);
-  new CreateCommand(session).execute(['rect', 'r', '1', '2', '3', '4']);
+  new CreateCommand(session, BuiltinShapes.createFactory()).execute(['rect', 'r', '1', '2', '3', '4']);
   const presented = session.currentDocument!;
   presented.resize(1, 1);
   presented.remove('r');
@@ -93,7 +94,7 @@ test('startup options accept quoted paths and reject ambiguous or unknown inputs
 
 test('completion uses the registered commands and never changes document history', () => {
   const session = new EditorSession();
-  const app = new EditorApplication(new CommandRegistry([new InitCommand(session), new CreateCommand(session), new HelpCommand(() => ['  help'])]));
+  const app = new EditorApplication(new CommandRegistry([new InitCommand(session), new CreateCommand(session, BuiltinShapes.createFactory()), new HelpCommand(() => ['  help'])]));
   assert.deepEqual(app.complete('cr'), ['create']);
   assert.deepEqual(app.complete(''), ['create', 'help', 'init']);
   assert.deepEqual(app.complete('move r'), []);
@@ -106,7 +107,7 @@ test('completion uses the registered commands and never changes document history
 
 test('CLI notifies preview after commands and parse errors, and reports unsaved exit without extra commands', async () => {
   const session = new EditorSession();
-  const app = new EditorApplication(new CommandRegistry([new InitCommand(session), new CreateCommand(session)]));
+  const app = new EditorApplication(new CommandRegistry([new InitCommand(session), new CreateCommand(session, BuiltinShapes.createFactory())]));
   const output = new PassThrough();
   let text = '';
   output.on('data', (chunk: Buffer) => { text += chunk.toString('utf8'); });
@@ -190,7 +191,7 @@ test('explicit script playback reports failure in its exit code and continues af
   });
   assert.equal(run.status, 1);
   assert.match(run.stdout, /error: unknown command: missing/u);
-  assert.equal(new SvgReader().read(readFileSync(destination, 'utf8')).document.size, 2);
+  assert.equal(new SvgReader(BuiltinShapes.createFactory()).read(readFileSync(destination, 'utf8')).document.size, 2);
   writeFileSync(script, 'init\ncreate g correct\n');
   const success = spawnSync(process.execPath, [resolve('dist/src/main.js'), '--script', script], {
     cwd: directory, encoding: 'utf8', timeout: 10000,

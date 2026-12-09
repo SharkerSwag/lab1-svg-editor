@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BuiltinShapes } from '../src/assembly/BuiltinShapes.js';
 import { Script } from 'node:vm';
 import { get } from 'node:http';
 import { EditorSession } from '../src/application/EditorSession.js';
@@ -25,12 +26,12 @@ test('snapshot handles no document, Unicode text, unsaved state and unsupported 
   const snapshot = new PreviewSnapshot(session);
   assert.equal(JSON.parse(snapshot.capture()).svg, '');
   new InitCommand(session).execute([]);
-  new CreateCommand(session).execute(['text', 't', '10', '20', '</script> 中文 <&>']);
+  new CreateCommand(session, BuiltinShapes.createFactory()).execute(['text', 't', '10', '20', '</script> 中文 <&>']);
   const valid = JSON.parse(snapshot.capture());
   assert.equal(valid.dirty, true);
   assert.equal(valid.count, 1);
   assert.match(valid.svg, /&lt;\/script&gt; 中文 &lt;&amp;&gt;/u);
-  new CreateCommand(session).execute(['text', 'invalid', '0', '0', '\u0000']);
+  new CreateCommand(session, BuiltinShapes.createFactory()).execute(['text', 'invalid', '0', '0', '\u0000']);
   const invalid = JSON.parse(snapshot.capture());
   assert.equal(invalid.svg, '');
   assert.match(invalid.error, /XML/u);
@@ -68,7 +69,7 @@ test('preview serves only its local read-only endpoints, with current state and 
   assert.equal((await fetch(url + 'state', { method: 'POST' })).status, 405);
   assert.equal((await fetch(url + 'not-a-file.svg')).status, 404);
   new InitCommand(session).execute([]);
-  new CreateCommand(session).execute(['rect', 'r', '1', '2', '3', '4']);
+  new CreateCommand(session, BuiltinShapes.createFactory()).execute(['rect', 'r', '1', '2', '3', '4']);
   const current = await (await fetch(url + 'state')).json() as { svg: string; count: number };
   assert.equal(current.count, 1);
   assert.match(current.svg, /id="r"/u);
@@ -79,7 +80,7 @@ test('preview serves only its local read-only endpoints, with current state and 
 test('SSE sends initial and edited/undone states, and clean shutdown closes connected clients', async (t) => {
   const session = new EditorSession();
   new InitCommand(session).execute([]);
-  new CreateCommand(session).execute(['rect', 'r', '1', '2', '3', '4']);
+  new CreateCommand(session, BuiltinShapes.createFactory()).execute(['rect', 'r', '1', '2', '3', '4']);
   const preview = new LivePreview(session);
   const url = await preview.start();
   t.after(() => preview.close());

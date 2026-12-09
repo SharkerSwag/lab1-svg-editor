@@ -9,7 +9,7 @@ import { SvgSerializer } from './SvgSerializer.js';
 import { SvgReader } from './SvgReader.js';
 
 export class FileDocumentStorage implements DocumentStorage {
-  constructor(private readonly serializer = new SvgSerializer(), private readonly reader = new SvgReader()) {}
+  constructor(private readonly reader: SvgReader, private readonly serializer = new SvgSerializer()) {}
 
   read(file: string): LoadedDocument {
     let xml: string;

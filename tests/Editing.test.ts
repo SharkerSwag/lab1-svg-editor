@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BuiltinShapes } from '../src/assembly/BuiltinShapes.js';
 import { EditorSession } from '../src/application/EditorSession.js';
 import { CreateCommand } from '../src/commands/CreateCommand.js';
 import { DeleteCommand } from '../src/commands/DeleteCommand.js';
@@ -11,11 +12,10 @@ import { SvgSerializer } from '../src/io/SvgSerializer.js';
 import { Circle } from '../src/model/Circle.js';
 import { Group } from '../src/model/Group.js';
 import { Rect } from '../src/model/Rect.js';
-import { ShapeFactory } from '../src/model/ShapeFactory.js';
 import { SvgDocument } from '../src/model/SvgDocument.js';
 
 test('each leaf moves and scales polymorphically without changing its original value', () => {
-  const factory = new ShapeFactory();
+  const factory = BuiltinShapes.createFactory();
   const shapes = [
     factory.create('rect', 'r', ['1', '2', '3', '4', 'red']),
     factory.create('circle', 'c', ['1', '2', '3']),
@@ -60,7 +60,7 @@ test('nested groups transform their whole subtree and preserve all styles', () =
 });
 
 test('set supports exact geometry and common-style whitelists without leaking mutable maps', () => {
-  const factory = new ShapeFactory();
+  const factory = BuiltinShapes.createFactory();
   const shape = factory.create('rect', 'r', ['1', '2', '3', '4'])
     .withAttribute('width', '8').withAttribute('stroke', 'black').withAttribute('stroke-width', '1.5');
   assert.equal(shape.geometry.get('width'), 8);
@@ -79,7 +79,7 @@ test('set supports exact geometry and common-style whitelists without leaking mu
 test('editing commands undo and redo exact geometry, styles, text and tree order', () => {
   const session = new EditorSession();
   new InitCommand(session).execute([]);
-  const create = new CreateCommand(session);
+  const create = new CreateCommand(session, BuiltinShapes.createFactory());
   const serializer = new SvgSerializer();
   const states = [serializer.serialize(session.document)];
   const steps = [
@@ -106,7 +106,7 @@ test('editing commands undo and redo exact geometry, styles, text and tree order
 test('delete restores all descendants and original positions as one undo unit', () => {
   const session = new EditorSession();
   new InitCommand(session).execute([]);
-  const create = new CreateCommand(session);
+  const create = new CreateCommand(session, BuiltinShapes.createFactory());
   create.execute(['g', 'before']);
   create.execute(['g', 'g']);
   create.execute(['g', 'nested', 'in', 'g']);
@@ -125,7 +125,7 @@ test('delete restores all descendants and original positions as one undo unit', 
 test('late overflow during a composite edit leaves every node and redo unchanged', () => {
   const session = new EditorSession();
   new InitCommand(session).execute([]);
-  const create = new CreateCommand(session);
+  const create = new CreateCommand(session, BuiltinShapes.createFactory());
   create.execute(['g', 'g']);
   create.execute(['circle', 'small', '1', '2', '3', 'in', 'g']);
   create.execute(['circle', 'large', '1e308', '2', '3', 'in', 'g']);
@@ -143,7 +143,7 @@ test('late overflow during a composite edit leaves every node and redo unchanged
 test('all invalid edit commands preserve history and enforce positive scale factors', () => {
   const session = new EditorSession();
   new InitCommand(session).execute([]);
-  const create = new CreateCommand(session);
+  const create = new CreateCommand(session, BuiltinShapes.createFactory());
   create.execute(['circle', 'c', '1', '2', '3']);
   create.execute(['g', 'redo-target']);
   session.undo();

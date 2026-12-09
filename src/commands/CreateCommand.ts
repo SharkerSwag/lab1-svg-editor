@@ -1,4 +1,4 @@
-import { ShapeFactory } from '../model/ShapeFactory.js';
+import type { ShapeFactory } from '../model/ShapeFactory.js';
 import type { Command } from './Command.js';
 import { CommandArguments } from './CommandArguments.js';
 import type { CommandContext } from './CommandContext.js';
@@ -7,16 +7,9 @@ import { CreateShapeEdit } from './CreateShapeEdit.js';
 export class CreateCommand implements Command {
   readonly name = 'create';
   readonly syntax = 'create <type> <id> [params...] [in <containerId>]';
-  readonly helpDetails = [
-    'rect <id> <x> <y> <w> <h> [fill]',
-    'circle <id> <cx> <cy> <r> [fill]',
-    'ellipse <id> <cx> <cy> <rx> <ry> [fill]',
-    'line <id> <x1> <y1> <x2> <y2> [stroke]',
-    'text <id> <x> <y> "content"',
-    'g <id>',
-  ];
+  constructor(private readonly context: CommandContext, private readonly factory: ShapeFactory) {}
 
-  constructor(private readonly context: CommandContext, private readonly factory = new ShapeFactory()) {}
+  get helpDetails(): readonly string[] { return this.factory.syntaxes; }
 
   execute(parameters: readonly string[]): string {
     const document = this.context.document;

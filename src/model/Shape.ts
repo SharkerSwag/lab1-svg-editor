@@ -22,7 +22,8 @@ export abstract class Shape {
   }
 
   get id(): string { return this.identifier; }
-  get label(): string { return `${this.tag}#${this.id}`; }
+  get kind(): string { return this.tag; }
+  get label(): string { return `${this.kind}#${this.id}`; }
   get children(): readonly Shape[] { return []; }
   get text(): string | undefined { return undefined; }
   abstract get geometry(): ReadonlyMap<string, number>;
@@ -43,7 +44,7 @@ export abstract class Shape {
   }
 
   get summary(): string {
-    return [this.label, this.geometrySummary, ...Array.from(this.styles, ([key, value]) => `${key}=${value}`)]
+    return [`${this.tag}#${this.id}`, this.geometrySummary, ...Array.from(this.styles, ([key, value]) => `${key}=${value}`)]
       .filter((part) => part.length !== 0).join(' ');
   }
 
@@ -58,7 +59,7 @@ export abstract class Shape {
   equals(other: Shape): boolean {
     const children = this.children;
     const others = other.children;
-    return this.tag === other.tag && this.id === other.id && this.text === other.text
+    return this.kind === other.kind && this.tag === other.tag && this.id === other.id && this.text === other.text
       && this.sameEntries(this.geometry, other.geometry)
       && this.sameEntries(this.styles, other.styles)
       && this.sameEntries(this.presentation, other.presentation)

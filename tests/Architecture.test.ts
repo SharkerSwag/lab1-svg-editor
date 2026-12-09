@@ -13,6 +13,8 @@ test('production imports follow the documented package dependency directions', (
     commands: new Set(['commands', 'model']),
     io: new Set(['io', 'model']),
     model: new Set(['model']),
+    assembly: new Set(['assembly', 'plugins', 'model']),
+    plugins: new Set(['model']),
   };
   for (const path of sources) {
     const module = relative('src', path).replaceAll('\\', '/').split('/')[0]!;
@@ -30,14 +32,14 @@ test('production imports follow the documented package dependency directions', (
   }
 });
 
-test('production classes are one per matching file, with type switches confined to ShapeFactory', () => {
+test('production classes are one per matching file, with dispatch supplied by registries', () => {
   for (const path of sources) {
     const source = readFileSync(path, 'utf8');
     const classes = [...source.matchAll(/^(?:export\s+)?(?:abstract\s+)?class\s+(\w+)/gmu)];
     assert.ok(classes.length <= 1, `${path} contains multiple classes`);
     for (const declaration of classes) { assert.equal(declaration[1], basename(path, '.ts')); }
     assert.doesNotMatch(source, /^(?:export\s+)?(?:async\s+)?function\s+/mu, `${path} contains a free top-level function`);
-    if (/\bswitch\s*\(/u.test(source)) { assert.equal(basename(path), 'ShapeFactory.ts'); }
+    assert.doesNotMatch(source, /\bswitch\s*\(/u, `${path} uses a fixed dispatch switch`);
   }
 });
 

@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { BuiltinShapes } from '../src/assembly/BuiltinShapes.js';
 import { CommandRegistry } from '../src/application/CommandRegistry.js';
 import { EditorApplication } from '../src/application/EditorApplication.js';
 import { EditorSession } from '../src/application/EditorSession.js';
@@ -40,9 +41,9 @@ for (const seed of [1, 42, 20261019, 0xdeadbeef]) {
     const file = join(directory, '已保存的图.svg');
     const invalid = join(directory, 'invalid.svg');
     writeFileSync(invalid, '<svg><g></svg>');
-    const session = new EditorSession(new FileDocumentStorage());
+    const session = new EditorSession(new FileDocumentStorage(new SvgReader(BuiltinShapes.createFactory())));
     const app = new EditorApplication(new CommandRegistry([
-      new InitCommand(session), new CreateCommand(session), new DeleteCommand(session),
+      new InitCommand(session), new CreateCommand(session, BuiltinShapes.createFactory()), new DeleteCommand(session),
       new MoveCommand(session), new ScaleCommand(session), new SetCommand(session),
       new GroupCommand(session), new UngroupCommand(session), new AddToCommand(session),
       new FrontCommand(session), new BackCommand(session), new TreeCommand(session),
@@ -50,7 +51,7 @@ for (const seed of [1, 42, 20261019, 0xdeadbeef]) {
       new SaveCommand(session), new ReadCommand(session), new UndoCommand(session), new RedoCommand(session),
     ]));
     const serializer = new SvgSerializer();
-    const reader = new SvgReader();
+    const reader = new SvgReader(BuiltinShapes.createFactory());
     const snapshot = (): string => serializer.serialize(session.document);
     let randomState = seed;
     const random = (limit: number): number => {

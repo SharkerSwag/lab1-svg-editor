@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { BuiltinShapes } from '../src/assembly/BuiltinShapes.js';
 import { SvgReader } from '../src/io/SvgReader.js';
 
 test('complete assignment transcript produces the expected SVG and only the two intentional errors', (t) => {
@@ -20,7 +21,7 @@ test('complete assignment transcript produces the expected SVG and only the two 
   ]);
   assert.match(output, /warning: assigned id rect1 to unnamed <rect>/u);
   assert.match(output, /read examples\/other.svg \(7 elements\)/u);
-  const saved = new SvgReader().read(readFileSync(join(directory, 'output', 'demo.svg'), 'utf8')).document;
+  const saved = new SvgReader(BuiltinShapes.createFactory()).read(readFileSync(join(directory, 'output', 'demo.svg'), 'utf8')).document;
   assert.equal(saved.size, 5);
   assert.equal(saved.shape('title').text, 'My Diagram');
   assert.equal(saved.shape('c1').geometry.get('cx'), 130);
@@ -36,7 +37,7 @@ test('complete flowchart case A saves eight elements after container move/undo a
   const output = execFileSync(process.execPath, [resolve('dist/src/main.js')], { cwd: directory, input, encoding: 'utf8' });
   assert.doesNotMatch(output, /^error:/mu);
   assert.match(output, /saved to output\/flowchart-full.svg \(8 elements\)/u);
-  const saved = new SvgReader().read(readFileSync(join(directory, 'output', 'flowchart-full.svg'), 'utf8')).document;
+  const saved = new SvgReader(BuiltinShapes.createFactory()).read(readFileSync(join(directory, 'output', 'flowchart-full.svg'), 'utf8')).document;
   assert.equal(saved.size, 8);
   assert.equal(saved.shape('process').geometry.get('y'), 100);
   assert.equal(saved.shape('process-label').text, '处理数据 v2');
@@ -56,7 +57,7 @@ test('Chinese hands-on guide replays all commands and saves the stated final dra
     'error: unknown shape type: box (is the plugin loaded?)',
     'error: scale factor must be positive',
   ]);
-  const saved = new SvgReader().read(readFileSync(join(directory, 'output', '动手验收.svg'), 'utf8')).document;
+  const saved = new SvgReader(BuiltinShapes.createFactory()).read(readFileSync(join(directory, 'output', '动手验收.svg'), 'utf8')).document;
   assert.equal(saved.size, 7);
   assert.equal(saved.width, 800);
   assert.equal(saved.height, 400);

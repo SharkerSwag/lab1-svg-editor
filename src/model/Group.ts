@@ -9,6 +9,7 @@ export class Group extends Shape {
   override get children(): readonly Shape[] { return [...this.items]; }
   get geometry(): ReadonlyMap<string, number> { return new Map(); }
   get geometrySummary(): string { return ''; }
+  get canUngroup(): boolean { return true; }
   override asGroup(): Group { return this; }
 
   insert(shape: Shape, index = this.items.length): void {
@@ -30,20 +31,31 @@ export class Group extends Shape {
     this.items.splice(index, 1);
   }
 
+  replaceChild(shape: Shape): void {
+    const index = this.items.findIndex((child) => child.id === shape.id);
+    if (index === -1) { throw new Error(`no such shape: ${shape.id}`); }
+    if (shape.contains(this)) {
+      throw new Error(`cannot insert a container into its own descendant: ${shape.id}`);
+    }
+    this.items[index] = shape;
+  }
+
+  protected emptyCopy(): Group { return new Group(this.id); }
+
   clone(): Group {
-    const group = new Group(this.id);
+    const group = this.emptyCopy();
     for (const child of this.items) { group.insert(child.clone()); }
     return this.copyStyles(group);
   }
 
   protected moveGeometry(dx: number, dy: number): Group {
-    const group = new Group(this.id);
+    const group = this.emptyCopy();
     for (const child of this.items) { group.insert(child.moved(dx, dy)); }
     return group;
   }
 
   protected scaleGeometry(factor: number): Group {
-    const group = new Group(this.id);
+    const group = this.emptyCopy();
     for (const child of this.items) { group.insert(child.scaled(factor)); }
     return group;
   }
