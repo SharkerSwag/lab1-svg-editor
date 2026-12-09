@@ -1,0 +1,49 @@
+@startuml
+!pragma layout smetana
+title Phase 2 SVG CLI
+skinparam componentStyle rectangle
+skinparam shadowing false
+left to right direction
+package "组合根" {
+  [main.ts] as Entry
+  [CodePlugins] as Code
+  [PluginLoader] as Loader
+  [PluginActivator] as Activator
+  [BuiltinShapes] as Defaults
+}
+package "CLI 内核" {
+  [CLI 输入] as CLI
+  [应用会话与命令注册] as App
+  [命令与快照事务] as Cmd
+  [SVG 模型与图形注册] as Domain
+  [公开插件接口] as Contract
+  [SVG 读写和浏览器预览] as IO
+}
+package "独立插件" {
+  [内置图形提供者] as Shapes
+  [stats / dir] as Commands
+  [box / modified-star] as ShapesAndLabels
+}
+Entry --> CLI
+Entry --> App
+Entry --> IO
+Entry --> Code
+Entry --> Loader
+Entry --> Defaults
+Defaults --> Shapes
+Code --> Commands
+Code --> ShapesAndLabels
+Loader --> Activator
+Activator --> Contract
+Activator --> Domain
+CLI --> App
+App --> Cmd
+Cmd --> Domain
+IO --> Domain
+Contract --> Cmd
+Contract --> Domain
+Shapes --> Domain
+Commands --> Contract
+ShapesAndLabels --> Contract
+ShapesAndLabels --> Domain
+@enduml

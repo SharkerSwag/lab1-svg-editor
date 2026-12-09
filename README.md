@@ -1,4 +1,8 @@
-# Lab1 SVG 编辑器
+# SVG 编辑器 · Lab1 与 Lab2
+
+Lab2 的启动、架构与验收说明见 [Phase 2 项目文档](doc/README.md)。[第 26 组讨论文档](doc/discussion-26.md) 汇总 VSCode、CLI、DSH 和智能体协作过程。
+
+以下是 Phase 1 编辑器使用说明，默认启动仍适用。
 
 高级软件课程的个人 Lab。用 TypeScript 实现，通过命令行创建、编辑和保存 SVG，也可以同时打开浏览器看图。
 

@@ -1,14 +1,14 @@
 # CLI 重构指标
 
-基线 `final` 对应 `ce6650bfb750ee435a175ba92799d6802c46e7d6`。目标 `0dc2b0911405a5d14e03a3e70593d47d5f5791d9` 对应 `0dc2b0911405a5d14e03a3e70593d47d5f5791d9`。
+基线 `final` 对应 `ce6650bfb750ee435a175ba92799d6802c46e7d6`。目标提交的 CLI 源码树为 `c26ac42122ddced0ededbdf837a78fb45652f097`。
 
 数据来自指定 Git 提交中的源文件。行数统计非空物理行，包含注释。圈复杂度给每个文件和每个有方法体或函数体的可执行单元各计 1，在此基础上按条件、循环、非 default case、catch、三元和短路运算各加 1。依赖、构建产物、测试和文档不计入 CLI。
 
 | 类别 | 基线行数 | 目标行数 | 行数增量 | 基线圈复杂度 | 目标圈复杂度 | 圈复杂度增量 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 内核 | 1995 | 2186 | +191 | 651 | 738 | +87 |
-| 装配处 | 85 | 311 | +226 | 17 | 105 | +88 |
-| 插件 | 0 | 71 | +71 | 0 | 17 | +17 |
+| 内核 | 1995 | 2192 | +197 | 651 | 742 | +91 |
+| 装配处 | 85 | 331 | +246 | 17 | 110 | +93 |
+| 插件 | 0 | 314 | +314 | 0 | 109 | +109 |
 
 ## CLI 文件与职责
 
@@ -18,12 +18,12 @@
 | `src/application/EditorApplication.ts` | 内核 | 命令注册或编辑会话（EditorApplication） | 12 | 12 | 0 |
 | `src/application/EditorSession.ts` | 内核 | 命令注册或编辑会话（EditorSession） | 67 | 68 | +1 |
 | `src/assembly/BuiltinShapes.ts` | 装配处 | 启动装配、插件激活或配置解析（BuiltinShapes） | 0 | 21 | +2 |
-| `src/assembly/CodePlugins.ts` | 装配处 | 启动装配、插件激活或配置解析（CodePlugins） | 0 | 4 | +1 |
+| `src/assembly/CodePlugins.ts` | 装配处 | 启动装配、插件激活或配置解析（CodePlugins） | 0 | 9 | +5 |
 | `src/assembly/PluginActivator.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginActivator） | 0 | 64 | +21 |
-| `src/assembly/PluginLoader.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginLoader） | 0 | 89 | +38 |
+| `src/assembly/PluginLoader.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginLoader） | 0 | 104 | +39 |
 | `src/assembly/PluginManifest.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginManifest） | 0 | 36 | +21 |
 | `src/cli/Cli.ts` | 内核 | 终端输入与启动参数（Cli） | 64 | 64 | 0 |
-| `src/cli/CliOptions.ts` | 内核 | 终端输入与启动参数（CliOptions） | 44 | 51 | +3 |
+| `src/cli/CliOptions.ts` | 内核 | 终端输入与启动参数（CliOptions） | 44 | 57 | +7 |
 | `src/cli/CommandParser.ts` | 内核 | 终端输入与启动参数（CommandParser） | 44 | 44 | 0 |
 | `src/commands/AddToCommand.ts` | 内核 | CLI 命令及编辑和渲染流程（AddToCommand） | 14 | 14 | 0 |
 | `src/commands/AddToEdit.ts` | 内核 | CLI 命令及编辑和渲染流程（AddToEdit） | 11 | 11 | 0 |
@@ -102,7 +102,32 @@
 | `src/plugins/builtin-shapes/LineProvider.ts` | 插件 | 独立插件实现（LineProvider） | 0 | 12 | +3 |
 | `src/plugins/builtin-shapes/RectProvider.ts` | 插件 | 独立插件实现（RectProvider） | 0 | 12 | +3 |
 | `src/plugins/builtin-shapes/TextProvider.ts` | 插件 | 独立插件实现（TextProvider） | 0 | 12 | +3 |
+| `src/plugins/dir/DirCommand.ts` | 插件 | 独立插件实现（DirCommand） | 0 | 25 | +13 |
+| `src/plugins/dir/DirPlugin.ts` | 插件 | 独立插件实现（DirPlugin） | 0 | 9 | +2 |
+| `src/plugins/dir/DirectoryAccess.ts` | 插件 | 独立插件实现（DirectoryAccess） | 0 | 8 | +1 |
+| `src/plugins/dir/NodeDirectoryAccess.ts` | 插件 | 独立插件实现（NodeDirectoryAccess） | 0 | 11 | +4 |
+| `src/plugins/dir/index.ts` | 插件 | 独立插件实现（index） | 0 | 4 | +1 |
+| `src/plugins/shape-box/Box.ts` | 插件 | 独立插件实现（Box） | 0 | 45 | +25 |
+| `src/plugins/shape-box/BoxAttributes.ts` | 插件 | 独立插件实现（BoxAttributes） | 0 | 22 | +7 |
+| `src/plugins/shape-box/BoxPlugin.ts` | 插件 | 独立插件实现（BoxPlugin） | 0 | 12 | +2 |
+| `src/plugins/shape-box/BoxProvider.ts` | 插件 | 独立插件实现（BoxProvider） | 0 | 25 | +3 |
+| `src/plugins/shape-box/BoxTypeLabel.ts` | 插件 | 独立插件实现（BoxTypeLabel） | 0 | 7 | +4 |
+| `src/plugins/shape-box/index.ts` | 插件 | 独立插件实现（index） | 0 | 4 | +1 |
+| `src/plugins/stats/StatsCommand.ts` | 插件 | 独立插件实现（StatsCommand） | 0 | 29 | +10 |
+| `src/plugins/stats/StatsPlugin.ts` | 插件 | 独立插件实现（StatsPlugin） | 0 | 8 | +2 |
+| `src/plugins/stats/index.ts` | 插件 | 独立插件实现（index） | 0 | 4 | +1 |
+| `src/plugins/tree-star/ModifiedStar.ts` | 插件 | 独立插件实现（ModifiedStar） | 0 | 18 | +13 |
+| `src/plugins/tree-star/TreeStarPlugin.ts` | 插件 | 独立插件实现（TreeStarPlugin） | 0 | 8 | +2 |
+| `src/plugins/tree-star/index.ts` | 插件 | 独立插件实现（index） | 0 | 4 | +1 |
 
 ## VSCode 扩展（独立统计）
 
-目标提交尚无 VSCode 扩展源码。
+| 文件 | 非空物理行 |
+| --- | ---: |
+| `vscode-extension/src/SvgBadge.ts` | 13 |
+| `vscode-extension/src/SvgOutline.ts` | 35 |
+| `vscode-extension/src/SvgSymbolProvider.ts` | 18 |
+| `vscode-extension/src/extension.ts` | 9 |
+| `vscode-extension/src/test/SvgOutline.test.ts` | 22 |
+| `vscode-extension/src/test/WorkbenchCapture.ts` | 67 |
+| `vscode-extension/src/test/host.ts` | 82 |

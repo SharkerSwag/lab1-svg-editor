@@ -93,12 +93,13 @@ const [baseRef = 'final', targetRef = 'p2', destination] = process.argv.slice(2)
 const commit = (ref) => git('rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`).trim();
 const base = commit(baseRef);
 const target = commit(targetRef);
+const targetTree = git('rev-parse', target + ':src').trim();
 const before = measure(base);
 const after = measure(target);
 const delta = (value) => value > 0 ? `+${value}` : String(value);
 const report = [
   '# CLI 重构指标', '',
-  `基线 \`${baseRef}\` 对应 \`${base}\`。目标 \`${targetRef}\` 对应 \`${target}\`。`, '',
+  `基线 \`${baseRef}\` 对应 \`${base}\`。目标提交的 CLI 源码树为 \`${targetTree}\`。`, '',
   '数据来自指定 Git 提交中的源文件。行数统计非空物理行，包含注释。圈复杂度给每个文件和每个有方法体或函数体的可执行单元各计 1，在此基础上按条件、循环、非 default case、catch、三元和短路运算各加 1。依赖、构建产物、测试和文档不计入 CLI。', '',
   '| 类别 | 基线行数 | 目标行数 | 行数增量 | 基线圈复杂度 | 目标圈复杂度 | 圈复杂度增量 |',
   '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
