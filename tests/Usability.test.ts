@@ -93,7 +93,7 @@ test('startup options accept quoted paths and reject ambiguous or unknown inputs
 
 test('completion uses the registered commands and never changes document history', () => {
   const session = new EditorSession();
-  const app = new EditorApplication(new CommandRegistry([new InitCommand(session), new CreateCommand(session), new HelpCommand()]));
+  const app = new EditorApplication(new CommandRegistry([new InitCommand(session), new CreateCommand(session), new HelpCommand(() => ['  help'])]));
   assert.deepEqual(app.complete('cr'), ['create']);
   assert.deepEqual(app.complete(''), ['create', 'help', 'init']);
   assert.deepEqual(app.complete('move r'), []);
@@ -124,7 +124,7 @@ test('interactive readline completes Tab, recalls history and requires a second 
   const output = Object.assign(new PassThrough(), { isTTY: true, columns: 100 });
   let text = '';
   output.on('data', (chunk: Buffer) => { text += chunk.toString('utf8'); });
-  const cli = new Cli(new CommandParser(), new EditorApplication(new CommandRegistry([new HelpCommand()])), undefined, () => true);
+  const cli = new Cli(new CommandParser(), new EditorApplication(new CommandRegistry([new HelpCommand(() => ['  help'])])), undefined, () => true);
   // Node deliberately disables editing keys for TERM=dumb (including the test host).
   const previousTerm = process.env.TERM;
   process.env.TERM = 'xterm-256color';

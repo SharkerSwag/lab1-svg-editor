@@ -115,7 +115,7 @@ test('display commands do not affect history; successful canvas resize creates a
   canvas.execute([]);
   new TreeCommand(session).execute([]);
   new ShowCommand(session).execute(['g']);
-  new HelpCommand().execute([]);
+  new HelpCommand(() => ['  help']).execute([]);
   session.undo();
   assert.equal(session.document.size, 0);
   session.redo();

@@ -31,26 +31,27 @@ import { CommandFile } from './io/CommandFile.js';
 
 const storage = new FileDocumentStorage();
 const session = new EditorSession(storage);
-const registry = new CommandRegistry([
-  new HelpCommand(),
+const registry = new CommandRegistry();
+registry.register([
+  new HelpCommand(() => registry.helpLines),
   new InitCommand(session),
   new CanvasCommand(session),
   new SaveCommand(session),
-  new ReadCommand(session),
   new CreateCommand(session),
+  new TreeCommand(session),
+  new ShowCommand(session),
+  new UndoCommand(session),
+  new RedoCommand(session),
+  new DeleteCommand(session),
   new MoveCommand(session),
   new ScaleCommand(session),
   new SetCommand(session),
-  new DeleteCommand(session),
   new GroupCommand(session),
   new UngroupCommand(session),
   new AddToCommand(session),
   new FrontCommand(session),
   new BackCommand(session),
-  new TreeCommand(session),
-  new ShowCommand(session),
-  new UndoCommand(session),
-  new RedoCommand(session),
+  new ReadCommand(session),
 ]);
 const application = new EditorApplication(registry);
 let preview: LivePreview | undefined;

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
-import { HelpCommand } from '../src/commands/HelpCommand.js';
 
 const sources = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.ts')).map((name) => join('src', name));
 
@@ -43,10 +43,10 @@ test('production classes are one per matching file, with type switches confined 
 
 test('all nineteen required CLI commands are registered and documented in help', () => {
   const required = ['help', 'init', 'read', 'save', 'canvas', 'create', 'delete', 'move', 'scale', 'set', 'group', 'ungroup', 'addto', 'front', 'back', 'tree', 'show', 'undo', 'redo'];
-  const main = readFileSync('src/main.ts', 'utf8');
-  const registrations = [...main.matchAll(/new (\w+)Command\(/gu)].map((match) => match[1]!.toLowerCase());
-  const help = [...new HelpCommand().execute([]).matchAll(/^ {2}([a-z]+)(?:\s|$)/gmu)].map((match) => match[1]!);
-  assert.deepEqual(new Set(registrations), new Set(required));
+  const output = execFileSync(process.execPath, ['dist/src/main.js'], {
+    input: 'help\n', encoding: 'utf8',
+  });
+  const help = [...output.matchAll(/^ {2}([a-z]+)(?:\s|$)/gmu)].map((match) => match[1]!);
   assert.deepEqual(new Set(help), new Set(required));
-  assert.equal(registrations.length, required.length);
+  assert.equal(help.length, required.length);
 });

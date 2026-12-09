@@ -6,10 +6,32 @@ import { CommandRegistry } from '../src/application/CommandRegistry.js';
 import { EditorApplication } from '../src/application/EditorApplication.js';
 import { Cli } from '../src/cli/Cli.js';
 import { CommandParser } from '../src/cli/CommandParser.js';
+import type { Command } from '../src/commands/Command.js';
 import { HelpCommand } from '../src/commands/HelpCommand.js';
 
-test('rejects duplicate command registration', () => {
-  assert.throws(() => new CommandRegistry([new HelpCommand(), new HelpCommand()]), /already registered/u);
+class ExampleCommand implements Command {
+  readonly name = 'example';
+  readonly syntax = 'example <value>';
+
+  execute(parameters: readonly string[]): string { return parameters.join(' '); }
+}
+
+test('added commands share dispatch, help and completion; duplicate batches leave all three unchanged', () => {
+  const registry = new CommandRegistry();
+  const help = new HelpCommand(() => registry.helpLines);
+  registry.register([help]);
+  const before = registry.execute('help', []);
+  const example = new ExampleCommand();
+
+  assert.throws(() => registry.register([example, help]), /duplicate registration: commands\/help/u);
+  assert.throws(() => registry.execute('example', ['ready']), /unknown command: example/u);
+  assert.deepEqual(registry.complete('ex'), []);
+  assert.equal(registry.execute('help', []), before);
+
+  registry.register([example]);
+  assert.equal(registry.execute('example', ['ready']), 'ready');
+  assert.deepEqual(registry.complete('ex'), ['example']);
+  assert.match(registry.execute('help', []), /^ {2}example <value>$/mu);
 });
 
 test('reports errors on one line and continues processing the script', () => {
@@ -30,7 +52,7 @@ test('writes an interactive prompt and finishes cleanly on EOF', async () => {
   output.on('data', (chunk: Buffer) => chunks.push(chunk));
   const cli = new Cli(
     new CommandParser(),
-    new EditorApplication(new CommandRegistry([new HelpCommand()])),
+    new EditorApplication(new CommandRegistry([new HelpCommand(() => ['  help'])])),
   );
   await cli.run(Readable.from(['help\n']), output, true);
   const result = Buffer.concat(chunks).toString('utf8');

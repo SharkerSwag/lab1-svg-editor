@@ -46,7 +46,7 @@ for (const seed of [1, 42, 20261019, 0xdeadbeef]) {
       new MoveCommand(session), new ScaleCommand(session), new SetCommand(session),
       new GroupCommand(session), new UngroupCommand(session), new AddToCommand(session),
       new FrontCommand(session), new BackCommand(session), new TreeCommand(session),
-      new ShowCommand(session), new HelpCommand(), new CanvasCommand(session),
+      new ShowCommand(session), new HelpCommand(() => ['  help']), new CanvasCommand(session),
       new SaveCommand(session), new ReadCommand(session), new UndoCommand(session), new RedoCommand(session),
     ]));
     const serializer = new SvgSerializer();
