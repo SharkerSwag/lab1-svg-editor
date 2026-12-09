@@ -12,7 +12,8 @@ export class CreateShapeEdit implements UndoableEdit {
   execute(): string {
     this.document.add(this.shape, this.parentId);
     const location = this.parentId === undefined ? '' : ` in g#${this.parentId}`;
-    return `${this.shape.label} created${location}`;
+    const detail = this.shape.creationDetail;
+    return `${this.shape.label} created${location}${detail === undefined ? '' : ` (${detail})`}`;
   }
 
   undo(): string {

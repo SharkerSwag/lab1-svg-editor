@@ -15,6 +15,7 @@ export class EditorSession implements CommandContext, DocumentView {
 
   get associatedPath(): string | undefined { return this.filePath; }
   get currentDocument(): SvgDocument | undefined { return this.current?.clone(); }
+  get savedDocument(): SvgDocument | undefined { return this.savedSnapshot?.clone(); }
   get hasUnsavedChanges(): boolean {
     return this.current !== undefined && (this.savedSnapshot === undefined || !this.current.equals(this.savedSnapshot));
   }

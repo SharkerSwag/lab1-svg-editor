@@ -13,8 +13,9 @@ test('production imports follow the documented package dependency directions', (
     commands: new Set(['commands', 'model']),
     io: new Set(['io', 'model']),
     model: new Set(['model']),
-    assembly: new Set(['assembly', 'plugins', 'model']),
-    plugins: new Set(['model']),
+    assembly: new Set(['assembly', 'extensions', 'plugins', 'model', 'commands']),
+    extensions: new Set(['extensions', 'model', 'commands']),
+    plugins: new Set(['extensions', 'model', 'commands', 'plugins']),
   };
   for (const path of sources) {
     const module = relative('src', path).replaceAll('\\', '/').split('/')[0]!;
@@ -26,7 +27,7 @@ test('production imports follow the documented package dependency directions', (
         const target = relative(resolve('src'), resolve(dirname(path), dependency)).replaceAll('\\', '/').split('/')[0]!;
         assert.ok(allowed[module]!.has(target), `${path} may not depend on ${target}`);
       } else {
-        assert.ok(module === 'io' || (module === 'cli' && dependency.startsWith('node:')), `${path} has unexpected external dependency ${dependency}`);
+        assert.ok(module === 'io' || (['cli', 'assembly', 'plugins'].includes(module) && dependency.startsWith('node:')), `${path} has unexpected external dependency ${dependency}`);
       }
     }
   }

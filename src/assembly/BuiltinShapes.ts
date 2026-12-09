@@ -5,9 +5,11 @@ import { LineProvider } from '../plugins/builtin-shapes/LineProvider.js';
 import { TextProvider } from '../plugins/builtin-shapes/TextProvider.js';
 import { GroupProvider } from '../plugins/builtin-shapes/GroupProvider.js';
 import { ShapeFactory } from '../model/ShapeFactory.js';
+import type { NamedRegistry } from '../model/NamedRegistry.js';
+import type { ShapeProvider } from '../model/ShapeProvider.js';
 
 export class BuiltinShapes {
-  static createFactory(): ShapeFactory {
+  static createFactory(registry?: NamedRegistry<ShapeProvider>): ShapeFactory {
     return new ShapeFactory([
       new RectProvider(),
       new CircleProvider(),
@@ -15,6 +17,6 @@ export class BuiltinShapes {
       new LineProvider(),
       new TextProvider(),
       new GroupProvider(),
-    ]);
+    ], registry);
   }
 }

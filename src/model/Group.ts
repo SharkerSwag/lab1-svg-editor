@@ -9,6 +9,7 @@ export class Group extends Shape {
   override get children(): readonly Shape[] { return [...this.items]; }
   get geometry(): ReadonlyMap<string, number> { return new Map(); }
   get geometrySummary(): string { return ''; }
+  override get isContainer(): boolean { return true; }
   get canUngroup(): boolean { return true; }
   override asGroup(): Group { return this; }
 

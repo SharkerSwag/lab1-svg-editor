@@ -1,28 +1,25 @@
 import { CliShapeInput } from './CliShapeInput.js';
+import { NamedRegistry } from './NamedRegistry.js';
 import type { Shape } from './Shape.js';
 import type { ShapeProvider } from './ShapeProvider.js';
 import { SvgShapeInput } from './SvgShapeInput.js';
 
 export class ShapeFactory {
-  private providers = new Map<string, ShapeProvider>();
-
-  constructor(providers: readonly ShapeProvider[] = []) {
+  constructor(
+    providers: readonly ShapeProvider[] = [],
+    private readonly contributions = new NamedRegistry<ShapeProvider>('shapes'),
+  ) {
     this.register(providers);
   }
 
   register(providers: readonly ShapeProvider[]): void {
-    const next = new Map(this.providers);
-    for (const provider of providers) {
-      if (next.has(provider.name)) { throw new Error(`duplicate registration: shapes/${provider.name}`); }
-      next.set(provider.name, provider);
-    }
-    this.providers = next;
+    this.contributions.register(providers);
   }
 
-  get syntaxes(): readonly string[] { return [...this.providers.values()].map((provider) => provider.syntax); }
+  get syntaxes(): readonly string[] { return this.contributions.values.map((provider) => provider.syntax); }
 
   supportsMarker(kind: string): boolean {
-    return this.providers.get(kind)?.svgTag !== undefined;
+    return this.contributions.get(kind)?.svgTag !== undefined;
   }
 
   create(type: string, id: string, parameters: readonly string[]): Shape {
@@ -58,7 +55,7 @@ export class ShapeFactory {
   }
 
   private provider(type: string): ShapeProvider {
-    const provider = this.providers.get(type);
+    const provider = this.contributions.get(type);
     if (provider === undefined) { throw new Error(`unknown shape type: ${type} (is the plugin loaded?)`); }
     return provider;
   }

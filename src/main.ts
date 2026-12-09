@@ -1,5 +1,8 @@
 import { CommandRegistry } from './application/CommandRegistry.js';
 import { BuiltinShapes } from './assembly/BuiltinShapes.js';
+import { CodePlugins } from './assembly/CodePlugins.js';
+import { PluginActivator } from './assembly/PluginActivator.js';
+import { PluginLoader } from './assembly/PluginLoader.js';
 import { EditorApplication } from './application/EditorApplication.js';
 import { EditorSession } from './application/EditorSession.js';
 import { Cli } from './cli/Cli.js';
@@ -11,6 +14,7 @@ import { InitCommand } from './commands/InitCommand.js';
 import { RedoCommand } from './commands/RedoCommand.js';
 import { ShowCommand } from './commands/ShowCommand.js';
 import { TreeCommand } from './commands/TreeCommand.js';
+import { TreeRenderer } from './commands/TreeRenderer.js';
 import { UndoCommand } from './commands/UndoCommand.js';
 import { SaveCommand } from './commands/SaveCommand.js';
 import { FileDocumentStorage } from './io/FileDocumentStorage.js';
@@ -31,24 +35,25 @@ import { LivePreview } from './io/LivePreview.js';
 import { BrowserLauncher } from './io/BrowserLauncher.js';
 import { CommandFile } from './io/CommandFile.js';
 
-const shapeFactory = BuiltinShapes.createFactory();
+const activator = new PluginActivator(() => session);
+const shapeFactory = BuiltinShapes.createFactory(activator.shapes);
 const storage = new FileDocumentStorage(new SvgReader(shapeFactory));
 const session = new EditorSession(storage);
-const registry = new CommandRegistry();
+const registry = new CommandRegistry([], activator.commands);
 registry.register([
   new HelpCommand(() => registry.helpLines),
   new InitCommand(session),
   new CanvasCommand(session),
   new SaveCommand(session),
   new CreateCommand(session, shapeFactory),
-  new TreeCommand(session),
+  new TreeCommand(session, new TreeRenderer(activator.decorators)),
   new ShowCommand(session),
   new UndoCommand(session),
   new RedoCommand(session),
   new DeleteCommand(session),
   new MoveCommand(session),
   new ScaleCommand(session),
-  new SetCommand(session),
+  new SetCommand(session, activator.attributes),
   new GroupCommand(session),
   new UngroupCommand(session),
   new AddToCommand(session),
@@ -62,6 +67,9 @@ try {
   const options = new CliOptions(process.argv.slice(2));
   if (options.help) { process.stdout.write(options.usage + '\n'); }
   else {
+    const loader = new PluginLoader(activator, (line) => process.stderr.write(line + '\n'));
+    if (options.config !== undefined) { await loader.loadConfig(options.config); }
+    else if (!options.builtinOnly) { await loader.loadCode(CodePlugins.list); }
     if (options.file !== undefined) { process.stdout.write(registry.execute('read', [options.file]) + '\n'); }
     if (options.copy !== undefined) {
       const loaded = storage.read(options.copy);

@@ -4,6 +4,7 @@ import type { UndoableEdit } from './UndoableEdit.js';
 /** Implemented by the application layer; commands do not import that layer. */
 export interface CommandContext {
   readonly document: SvgDocument;
+  readonly savedDocument: SvgDocument | undefined;
   initialize(document: SvgDocument): void;
   resizeCanvas(width: number, height: number): void;
   save(file?: string): string;

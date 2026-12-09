@@ -27,8 +27,10 @@ export abstract class SnapshotEdit implements UndoableEdit {
   undo(): string {
     if (this.before === undefined) { throw new Error('edit has not been executed'); }
     this.document.restore(this.before);
-    return `undone: ${this.message}`;
+    return this.undoFeedback(this.message);
   }
+
+  protected undoFeedback(message: string): string { return `undone: ${message}`; }
 
   protected abstract apply(document: SvgDocument): string;
 }

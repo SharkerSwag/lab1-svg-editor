@@ -6,13 +6,11 @@ import { TreeRenderer } from './TreeRenderer.js';
 export class TreeCommand implements Command {
   readonly name = 'tree';
   readonly syntax = 'tree [id]';
-  private readonly renderer = new TreeRenderer();
-
-  constructor(private readonly context: CommandContext) {}
+  constructor(private readonly context: CommandContext, private readonly renderer = new TreeRenderer()) {}
 
   execute(parameters: readonly string[]): string {
     const document = this.context.document;
     CommandArguments.count(parameters, 0, 1, this.syntax);
-    return this.renderer.render(document, parameters[0]);
+    return this.renderer.render(document, parameters[0], this.context.savedDocument);
   }
 }

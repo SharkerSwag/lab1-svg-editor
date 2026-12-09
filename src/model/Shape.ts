@@ -24,6 +24,9 @@ export abstract class Shape {
   get id(): string { return this.identifier; }
   get kind(): string { return this.tag; }
   get label(): string { return `${this.kind}#${this.id}`; }
+  get isContainer(): boolean { return false; }
+  get creationDetail(): string | undefined { return undefined; }
+  moveUndoMessage(_dx: number, _dy: number): string | undefined { return undefined; }
   get children(): readonly Shape[] { return []; }
   get text(): string | undefined { return undefined; }
   abstract get geometry(): ReadonlyMap<string, number>;
