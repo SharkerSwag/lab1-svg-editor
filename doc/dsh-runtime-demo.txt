@@ -1,0 +1,13 @@
+/svg-check <svg><g><rect id="r"/><text>标题</text></g></svg>
+[success] Elements below root: 3
+Maximum depth (root = 1): 3
+Types: g: 1, rect: 1, text: 1
+Duplicate IDs: (none)
+
+/svg-check <svg><g id="a"/><path id="a"/></svg>
+[error] Elements below root: 2
+Maximum depth (root = 1): 2
+Types: g: 1, path: 1
+Duplicate IDs: a
+
+Official command registry verified registration, dispatch, result kinds and unload.
