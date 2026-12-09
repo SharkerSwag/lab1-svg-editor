@@ -59,10 +59,11 @@ test('code and config activation publish the same command and pass options uncha
   const byCode = new PluginActivator(() => new EditorSession());
   const byConfig = new PluginActivator(() => new EditorSession());
   await new PluginLoader(byCode, (line) => diagnostics.push(line)).loadCode([
-    { module: './echo', manifest, implementation: new EchoPlugin(), options: 'ready' },
+    { module: './broken', load: () => Promise.reject(new Error('evaluation failed')) },
+    { module: './echo', load: () => Promise.resolve({ manifest, default: new EchoPlugin() }), options: 'ready' },
   ]);
   await new PluginLoader(byConfig, (line) => diagnostics.push(line)).loadConfig(config);
-  assert.deepEqual(diagnostics, []);
+  assert.deepEqual(diagnostics, ['error: plugin failed to load: ./broken (evaluation failed)']);
   assert.deepEqual(byCode.commands.names, ['echo']);
   assert.deepEqual(byConfig.commands.names, byCode.commands.names);
   assert.equal(byConfig.commands.get('echo')?.execute([]), byCode.commands.get('echo')?.execute([]));

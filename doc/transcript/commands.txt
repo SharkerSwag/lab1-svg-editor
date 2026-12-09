@@ -1,0 +1,17 @@
+# Run in the fixed sample directory prepared by the transcript checker.
+dir
+help
+init
+stats
+create g g
+create text note 10 20 "你好" in g
+create box b 20 30 60 40 "任务"
+create circle c 15 30 5
+stats
+set b fill #f5a623
+tree
+undo
+tree
+redo
+tree
+dir

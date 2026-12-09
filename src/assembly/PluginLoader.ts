@@ -5,10 +5,16 @@ import { pathToFileURL } from 'node:url';
 import type { Plugin } from '../extensions/Plugin.js';
 import type { PluginActivator } from './PluginActivator.js';
 
-export interface CodePlugin {
+interface PluginInstance {
   readonly module: string;
   readonly implementation: Plugin;
   readonly manifest: unknown;
+  readonly options?: unknown;
+}
+
+export interface CodePlugin {
+  readonly module: string;
+  readonly load: () => Promise<{ default: Plugin; manifest: unknown }>;
   readonly options?: unknown;
 }
 
@@ -22,7 +28,17 @@ export class PluginLoader {
   constructor(private readonly host: PluginActivator, private readonly report: (line: string) => void) {}
 
   async loadCode(plugins: readonly CodePlugin[]): Promise<void> {
-    for (const plugin of plugins) { await this.activate(plugin); }
+    for (const plugin of plugins) {
+      let loaded: Awaited<ReturnType<CodePlugin['load']>>;
+      try { loaded = await plugin.load(); }
+      catch (error: unknown) {
+        this.report(`error: plugin failed to load: ${plugin.module} (${this.reason(error)})`);
+        continue;
+      }
+      await this.activate({
+        module: plugin.module, implementation: loaded.default, manifest: loaded.manifest, options: plugin.options,
+      });
+    }
   }
 
   async loadConfig(file: string): Promise<void> {
@@ -67,7 +83,7 @@ export class PluginLoader {
     }
   }
 
-  private async activate(plugin: CodePlugin): Promise<void> {
+  private async activate(plugin: PluginInstance): Promise<void> {
     try { await this.host.activate(plugin.module, plugin.implementation, plugin.manifest, plugin.options); }
     catch (error: unknown) { this.report(`error: ${this.reason(error)}`); }
   }

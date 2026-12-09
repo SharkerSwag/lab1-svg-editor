@@ -15,6 +15,7 @@
     "demo:full": "node -e \"require('node:fs').mkdirSync('output',{recursive:true})\" && tsx src/main.ts < examples/assignment-session.txt && tsx src/main.ts < examples/flowchart-full.txt",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "verify:transcripts": "npm run build && node scripts/verify-transcripts.mjs",
     "test": "npm run build && node --test dist/tests/*.test.js"
   },
   "devDependencies": {
