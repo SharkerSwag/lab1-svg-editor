@@ -10,7 +10,7 @@ export class TreeRenderer {
     const shape = id === undefined ? undefined : document.shape(id);
     const title = shape?.summary ?? `svg (${document.width}x${document.height})`;
     const children = shape === undefined ? document.children : shape.children;
-    const context = { id, current: this.view(document), saved: saved === undefined ? undefined : this.view(saved) };
+    const context = { id, shapeKind: shape?.kind, current: this.view(document), saved: saved === undefined ? undefined : this.view(saved) };
     const lines = [title + this.suffix(context)];
     this.appendChildren(children, '', lines, context);
     return lines.join('\n');
@@ -19,7 +19,7 @@ export class TreeRenderer {
   private appendChildren(children: readonly Shape[], prefix: string, lines: string[], context: TreeLine): void {
     children.forEach((child, index) => {
       const last = index === children.length - 1;
-      lines.push(`${prefix}${last ? '└── ' : '├── '}${child.summary}${this.suffix({ ...context, id: child.id })}`);
+      lines.push(`${prefix}${last ? '└── ' : '├── '}${child.summary}${this.suffix({ ...context, id: child.id, shapeKind: child.kind })}`);
       this.appendChildren(child.children, `${prefix}${last ? '    ' : '│   '}`, lines, context);
     });
   }

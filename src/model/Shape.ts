@@ -62,12 +62,16 @@ export abstract class Shape {
   equals(other: Shape): boolean {
     const children = this.children;
     const others = other.children;
+    return this.hasSameProperties(other) && children.length === others.length
+      && children.every((child, index) => child.equals(others[index]!));
+  }
+
+  /** Compare the shape itself. Child content and order are compared by equals(). */
+  hasSameProperties(other: Shape): boolean {
     return this.kind === other.kind && this.tag === other.tag && this.id === other.id && this.text === other.text
       && this.sameEntries(this.geometry, other.geometry)
       && this.sameEntries(this.styles, other.styles)
-      && this.sameEntries(this.presentation, other.presentation)
-      && children.length === others.length
-      && children.every((child, index) => child.equals(others[index]!));
+      && this.sameEntries(this.presentation, other.presentation);
   }
 
   moved(dx: number, dy: number): Shape {

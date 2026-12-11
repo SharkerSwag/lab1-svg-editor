@@ -44,3 +44,21 @@ test('modified-star tracks content through edit, save, another edit, undo and re
   session.redo();
   assert.match(tree.execute(['group']), /^g#group \*$/mu);
 });
+
+test('modified-star marks reparenting and sibling shifts without leaking results to another render', () => {
+  const reader = new SvgReader(BuiltinShapes.createFactory());
+  const saved = reader.read('<svg><g id="left"><rect id="a"/><rect id="b"/></g><g id="right"><circle id="c"/></g></svg>').document;
+  const current = reader.read('<svg><g id="left"><rect id="b"/></g><g id="right"><circle id="c"/><rect id="a"/></g></svg>').document;
+  const labels = new NamedRegistry<TreeDecorator>('decorators');
+  labels.register([new ModifiedStar()]);
+  const tree = new TreeRenderer(labels);
+
+  const result = tree.render(current, undefined, saved);
+  assert.match(result, /g#left \*$/mu);
+  assert.match(result, /g#right \*$/mu);
+  assert.match(result, /rect#a .* \*$/mu);
+  assert.match(result, /rect#b .* \*$/mu);
+  assert.doesNotMatch(result, /circle#c .* \*$/mu);
+  assert.match(tree.render(current, 'a', saved), /^rect#a .* \*$/u);
+  assert.doesNotMatch(tree.render(current, undefined, current), / \*$/mu);
+});

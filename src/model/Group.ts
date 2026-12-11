@@ -3,6 +3,7 @@ import { Shape } from './Shape.js';
 export class Group extends Shape {
   readonly tag = 'g';
   private readonly items: Shape[] = [];
+  private readonly childIds = new Set<string>();
 
   constructor(id: string) { super(id); }
 
@@ -20,16 +21,18 @@ export class Group extends Shape {
     if (shape.contains(this)) {
       throw new Error(`cannot insert a container into its own descendant: ${shape.id}`);
     }
-    if (this.items.some((child) => child.id === shape.id)) {
+    if (this.childIds.has(shape.id)) {
       throw new Error(`id already exists: ${shape.id}`);
     }
     this.items.splice(index, 0, shape);
+    this.childIds.add(shape.id);
   }
 
   remove(id: string): void {
     const index = this.items.findIndex((child) => child.id === id);
     if (index === -1) { throw new Error(`no such shape: ${id}`); }
     this.items.splice(index, 1);
+    this.childIds.delete(id);
   }
 
   replaceChild(shape: Shape): void {
