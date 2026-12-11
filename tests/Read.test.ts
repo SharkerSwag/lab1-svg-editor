@@ -128,6 +128,12 @@ test('reader rejects malformed or lossy imports rather than silently changing th
   assert.equal(distinct.document.size, 2);
 });
 
+test('normal parent nodes are validated before an unsupported child shape', () => {
+  const reader = new SvgReader(BuiltinShapes.createFactory());
+  assert.throws(() => reader.read('<svg><g id="g" weird="x"><unregistered id="u"/></g></svg>'), /unsupported attribute: weird/u);
+  assert.throws(() => reader.read('<svg><rect id="r"><unregistered id="u"/></rect></svg>'), /not a container: r/u);
+});
+
 test('successful read establishes a path, replaces the document and sets the history barrier', (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'svg-read-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));

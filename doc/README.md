@@ -1,6 +1,6 @@
 # Lab2 插件实践与插件式重构
 
-Phase 2 包含 [VSCode 扩展](../vscode-extension/README.md)、本目录说明的 SVG CLI 重构，以及 [DSH SVG 检查插件](../dsh-plugin/README.md)。讨论材料另见 [第 26 组讨论文档](discussion-26.md)。[Phase 1 说明和实现](https://github.com/SharkerSwag/lab1-svg-editor/tree/final) 保留在 `final` 标签。
+Phase 2 包含 [VSCode 扩展](https://github.com/SharkerSwag/lab2-vscode-svg-outline)、本仓库的 SVG CLI 重构，以及 [DSH SVG 检查插件](https://github.com/SharkerSwag/lab2-dsh-svg-check)。讨论材料和复核过程见 [第 26 组讨论文档](discussion-26.md) 与 [工程复核记录](quality-review.md)。[Phase 1 说明和实现](https://github.com/SharkerSwag/lab1-svg-editor/tree/final) 保留在 `final` 标签。
 
 ## 启动与验收
 
@@ -23,7 +23,7 @@ Phase 2 包含 [VSCode 扩展](../vscode-extension/README.md)、本目录说明�
 }
 ```
 
-相对路径以配置文件所在目录为准，也可使用 Node 可解析的已安装包名。每行支持可选布尔值 `enabled` 和原样传给 `activate` 的 JSON `options`。跳过的行不解析模块；缺省 `enabled` 为启用。包清单中 `contributes` 的 `shapes`、`commands`、`decorators` 和 `attributes` 分别声明名称集合，缺省为空。插件诊断写到标准错误，主 CLI 继续启动。错误格式、失败回滚和内部依赖求值失败由 `tests/PluginLoader.test.ts` 覆盖。
+相对路径以配置文件所在目录为准，也可使用已安装包名。配置加载按 Node ESM 条件解析，包括只有 `exports.import` 的包，同时兼容相对目录入口。每行支持可选布尔值 `enabled` 和原样传给 `activate` 的 JSON `options`。跳过的行不解析模块，缺省 `enabled` 为启用。包清单中 `contributes` 的 `shapes`、`commands`、`decorators` 和 `attributes` 分别声明名称集合，缺省为空。插件诊断写到标准错误，主 CLI 继续启动。错误格式、失败回滚和内部依赖求值失败由 `tests/PluginLoader.test.ts` 覆盖。
 
 执行 `npm test` 运行 CLI 测试。执行 `npm run verify:transcripts` 回放基础、box 和新增命令会话，比较代码装配和配置装配的实际字节。输入在 `examples/` 与 `doc/transcript/`，固定输出与 SVG 在 [expected](transcript/expected/)。基础 golden 由独立的 `final` 检出生成。dir 回放在同一个内容固定的临时目录进行，日志由父进程捕获。
 

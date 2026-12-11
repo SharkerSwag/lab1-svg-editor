@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { moduleResolve } from 'import-meta-resolve';
 import type { Plugin } from '../extensions/Plugin.js';
 import type { PluginActivator } from './PluginActivator.js';
 
@@ -55,13 +56,13 @@ export class PluginLoader {
       this.report('error: invalid plugin config');
       return;
     }
-    const resolver = createRequire(pathToFileURL(path));
+    const parent = pathToFileURL(path);
     for (const plugin of plugins) {
       if (plugin.enabled === false) { continue; }
-      let entry: string;
-      try { entry = resolver.resolve(plugin.module); }
+      let entry: URL;
+      try { entry = this.resolveEntry(plugin.module, parent); }
       catch (error: unknown) {
-        this.report(this.errorCode(error) === 'MODULE_NOT_FOUND'
+        this.report(['ERR_MODULE_NOT_FOUND', 'MODULE_NOT_FOUND'].includes(String(this.errorCode(error)))
           ? `error: plugin not found: ${plugin.module}`
           : `error: plugin failed to load: ${plugin.module} (${this.reason(error)})`);
         continue;
@@ -69,8 +70,8 @@ export class PluginLoader {
       let loaded: { default?: Plugin };
       let manifest: unknown;
       try {
-        loaded = await import(pathToFileURL(entry).href) as { default?: Plugin };
-        manifest = this.findManifest(entry);
+        loaded = await import(entry.href) as { default?: Plugin };
+        manifest = this.findManifest(fileURLToPath(entry));
       } catch (error: unknown) {
         this.report(`error: plugin failed to load: ${plugin.module} (${this.reason(error)})`);
         continue;
@@ -86,6 +87,23 @@ export class PluginLoader {
   private async activate(plugin: PluginInstance): Promise<void> {
     try { await this.host.activate(plugin.module, plugin.implementation, plugin.manifest, plugin.options); }
     catch (error: unknown) { this.report(`error: ${this.reason(error)}`); }
+  }
+
+  private resolveEntry(specifier: string, parent: URL): URL {
+    const locate = () => pathToFileURL(createRequire(parent).resolve(specifier));
+    if (isAbsolute(specifier)) { return locate(); }
+    try {
+      const entry = moduleResolve(specifier, parent);
+      if (entry.protocol !== 'file:') { throw new Error('plugin module must resolve to a file'); }
+      return entry;
+    } catch (error: unknown) {
+      const relative = /^\.{1,2}[\\/]/u.test(specifier);
+      const code = this.errorCode(error);
+      if (relative && (code === 'ERR_UNSUPPORTED_DIR_IMPORT' || code === 'ERR_MODULE_NOT_FOUND')) {
+        return locate();
+      }
+      throw error;
+    }
   }
 
   private findManifest(entry: string): unknown {

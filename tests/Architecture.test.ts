@@ -27,7 +27,8 @@ test('production imports follow the documented package dependency directions', (
         const target = relative(resolve('src'), resolve(dirname(path), dependency)).replaceAll('\\', '/').split('/')[0]!;
         assert.ok(allowed[module]!.has(target), `${path} may not depend on ${target}`);
       } else {
-        assert.ok(module === 'io' || (['cli', 'assembly', 'plugins'].includes(module) && dependency.startsWith('node:')), `${path} has unexpected external dependency ${dependency}`);
+        const isModuleResolver = module === 'assembly' && dependency === 'import-meta-resolve';
+        assert.ok(isModuleResolver || module === 'io' || (['cli', 'assembly', 'plugins'].includes(module) && dependency.startsWith('node:')), `${path} has unexpected external dependency ${dependency}`);
       }
     }
   }

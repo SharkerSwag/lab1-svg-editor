@@ -10,7 +10,7 @@ VSCode 自己创建资源管理器和大纲视图，也负责调度和释放提�
 
 Phase 1 的遍历思路可复用。CLI 为编辑服务，会补 id、建立索引、规范化属性并限制允许的图形。这些处理会丢失大纲需要的原始信息。大纲因此直接解析源文本，保留无 id 节点与范围。
 
-证据见 [VSCode 扩展说明](../vscode-extension/README.md)、[资源管理器截图](../docs/images/vscode-svg-badge.png) 和 [大纲定位截图](../docs/images/vscode-svg-outline.png)。
+证据见 [VSCode 独立仓库与安装说明](https://github.com/SharkerSwag/lab2-vscode-svg-outline)、[资源管理器截图](../docs/images/vscode-svg-badge.png) 和 [大纲定位截图](../docs/images/vscode-svg-outline.png)。
 
 ## 2. SVG CLI 架构和设计效果
 
@@ -43,7 +43,7 @@ Phase 1 的遍历思路可复用。CLI 为编辑服务，会补 id、建立索�
 /svg-check <svg><g id="a"/><path id="a"/></svg>
 ```
 
-第一条得到 3 个根下元素、深度 3，第二条报告 `Duplicate IDs: a`。无效 XML 与超长输入会返回错误。它检查结构，不验证 SVG 样式或渲染。见 [安装和演示](../dsh-plugin/README.md) 及 [官方 DSH 注册表运行记录](dsh-runtime-demo.txt)。
+第一条得到 3 个根下元素、深度 3，第二条报告 `Duplicate IDs: a`。无效 XML 与超长输入会返回错误。它检查结构，不验证 SVG 样式或渲染。见 [DSH 独立仓库与安装说明](https://github.com/SharkerSwag/lab2-dsh-svg-check) 及 [官方 DSH 注册表运行记录](dsh-runtime-demo.txt)。
 
 ## 4. 与智能体协作的经验
 
@@ -57,3 +57,5 @@ Phase 1 的遍历思路可复用。CLI 为编辑服务，会补 id、建立索�
 | VSCode API 回传正确范围，就可以据此写“点击定位成功” | 宿主截图和真实点击给出了额外信号，包括测试宿主 Node 版本和面板展开过程 | 使用实际开发宿主，分别验证提供者范围、编辑更新和宿主跳转，保存可检查的证据 |
 
 可以在问答时直接打开接入 diff，或者运行 `npm run verify:transcripts`。设计决策及其局限在 [四条 ADR](adr/) 中逐项记录。
+
+后续复核单独检查了包解析、读回报错和插件拆仓的可复现性，并用用户提供的真实 SVG 交叉核对大纲范围和 DSH 计数，见 [工程复核与验收](quality-review.md)。

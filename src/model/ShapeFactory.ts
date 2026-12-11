@@ -4,6 +4,16 @@ import type { Shape } from './Shape.js';
 import type { ShapeProvider } from './ShapeProvider.js';
 import { SvgShapeInput } from './SvgShapeInput.js';
 
+interface SvgNodeInput {
+  readonly tag: string;
+  readonly id: string;
+  readonly attributes: ReadonlyMap<string, string>;
+  readonly text: string;
+  readonly hasChildren: boolean;
+  readChildren(): readonly Shape[];
+  validate(shape: Shape): Shape;
+}
+
 export class ShapeFactory {
   constructor(
     providers: readonly ShapeProvider[] = [],
@@ -27,14 +37,8 @@ export class ShapeFactory {
     return this.checkShape(provider, id, provider.create(id, new CliShapeInput(parameters)));
   }
 
-  fromSvg(
-    type: string,
-    tag: string,
-    id: string,
-    attributes: ReadonlyMap<string, string>,
-    text: string,
-    children: readonly Shape[],
-  ): Shape {
+  fromSvg(type: string, node: SvgNodeInput): Shape {
+    const { tag, id, attributes, text } = node;
     const provider = this.provider(type);
     if ((provider.svgTag ?? provider.name) !== tag) {
       throw new Error(`invalid SVG tag for shape type: ${type} (expected <${provider.svgTag ?? provider.name}>)`);
@@ -42,14 +46,15 @@ export class ShapeFactory {
     const input = new SvgShapeInput(attributes, text);
     let shape = this.checkShape(provider, id, provider.read === undefined
       ? provider.create(id, input)
-      : provider.read(id, input, children));
-    if (provider.read === undefined && children.length > 0) {
-      const group = shape.asGroup();
-      for (const child of children) { group.insert(child); }
-    }
+      : provider.read(id, input, node.readChildren()));
     for (const name of ['fill', 'stroke', 'stroke-width']) {
       const value = attributes.get(name);
       if (value !== undefined) { shape = shape.withAttribute(name, name === 'stroke-width' ? value.trim().replace(/px$/u, '') : value); }
+    }
+    shape = node.validate(shape);
+    if (provider.read === undefined && node.hasChildren) {
+      const group = shape.asGroup();
+      for (const child of node.readChildren()) { group.insert(child); }
     }
     return shape;
   }

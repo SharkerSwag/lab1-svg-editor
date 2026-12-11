@@ -128,3 +128,22 @@ test('invalid config falls back to built-in CLI behavior', (test) => {
     assert.match(result.stdout, /^└── rect#r x=0 y=0 w=2 h=3$/mu);
   }
 });
+
+test('configuration resolves a bare package using its ESM export from the config directory', (test) => {
+  const directory = fixture(test);
+  const installed = join(directory, 'node_modules', 'only-esm');
+  mkdirSync(installed, { recursive: true });
+  writeFileSync(join(installed, 'package.json'), JSON.stringify({
+    name: 'only-esm', type: 'module', exports: { '.': { import: './index.js' } },
+    contributes: { commands: ['echo'] },
+  }));
+  writeFileSync(join(installed, 'index.js'), dynamicEcho);
+  const config = join(directory, 'plugins.json');
+  writeFileSync(config, JSON.stringify({ plugins: [{ module: 'only-esm', options: 'esm ready' }] }));
+  const result = spawnSync(process.execPath, [resolve('dist/src/main.js'), '--config', config], {
+    input: 'echo\n', encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.match(result.stdout, /^esm ready$/mu);
+});

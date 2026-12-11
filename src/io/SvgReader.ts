@@ -98,17 +98,24 @@ export class SvgReader {
       warnings.push(`warning: ${tag}#${id} data-kind=${JSON.stringify(marker)} loaded as ordinary ${tag}`);
     }
     const elements = this.elements(element);
-    const children = elements.map((child) => this.readShape(child, ids, translation, new Map(), warnings));
-    let shape = this.factory.fromSvg(type, tag, id, attributes, content, children);
+    const shape = this.factory.fromSvg(type, {
+      tag, id, attributes, text: content, hasChildren: elements.length > 0,
+      readChildren: () => elements.map((child) => this.readShape(child, ids, translation, new Map(), warnings)),
+      validate: (candidate) => this.validateShape(candidate, element, attributes),
+    });
+    return elements.length > 0 || (translation.dx === 0 && translation.dy === 0)
+      ? shape
+      : shape.moved(translation.dx, translation.dy);
+  }
+
+  private validateShape(shape: Shape, element: Element, attributes: ReadonlyMap<string, string>): Shape {
     const allowed = new Set(['id', 'fill', 'stroke', 'stroke-width', 'transform', 'data-kind', ...shape.geometry.keys(), ...Shape.presentationNames]);
     for (const [name, value] of attributes) {
       if (Shape.presentationNames.has(name)) { shape = shape.withPresentation(name, value); }
       else if (!allowed.has(name)) { throw new Error(`unsupported attribute: ${name}`); }
     }
     if (shape.text === undefined) { this.checkContainerText(element); }
-    return elements.length > 0 || (translation.dx === 0 && translation.dy === 0)
-      ? shape
-      : shape.moved(translation.dx, translation.dy);
+    return shape;
   }
 
   private length(value: string | undefined, fallback: number, name: string): number {
