@@ -1,13 +1,13 @@
 # CLI 重构指标
 
-基线 `final` 对应 `ce6650bfb750ee435a175ba92799d6802c46e7d6`。目标提交的 CLI 源码树为 `c26ac42122ddced0ededbdf837a78fb45652f097`。
+基线 `final` 对应 `ce6650bfb750ee435a175ba92799d6802c46e7d6`。目标提交的 CLI 源码树为 `5e61c2115fa70bb0513becd43cdbf3d15fcf7ee4`。
 
 数据来自指定 Git 提交中的源文件。行数统计非空物理行，包含注释。圈复杂度给每个文件和每个有方法体或函数体的可执行单元各计 1，在此基础上按条件、循环、非 default case、catch、三元和短路运算各加 1。依赖、构建产物、测试和文档不计入 CLI。
 
 | 类别 | 基线行数 | 目标行数 | 行数增量 | 基线圈复杂度 | 目标圈复杂度 | 圈复杂度增量 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 内核 | 1995 | 2192 | +197 | 651 | 742 | +91 |
-| 装配处 | 85 | 331 | +246 | 17 | 110 | +93 |
+| 内核 | 1995 | 2202 | +207 | 651 | 745 | +94 |
+| 装配处 | 85 | 348 | +263 | 17 | 118 | +101 |
 | 插件 | 0 | 314 | +314 | 0 | 109 | +109 |
 
 ## CLI 文件与职责
@@ -20,7 +20,7 @@
 | `src/assembly/BuiltinShapes.ts` | 装配处 | 启动装配、插件激活或配置解析（BuiltinShapes） | 0 | 21 | +2 |
 | `src/assembly/CodePlugins.ts` | 装配处 | 启动装配、插件激活或配置解析（CodePlugins） | 0 | 9 | +5 |
 | `src/assembly/PluginActivator.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginActivator） | 0 | 64 | +21 |
-| `src/assembly/PluginLoader.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginLoader） | 0 | 104 | +39 |
+| `src/assembly/PluginLoader.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginLoader） | 0 | 121 | +47 |
 | `src/assembly/PluginManifest.ts` | 装配处 | 启动装配、插件激活或配置解析（PluginManifest） | 0 | 36 | +21 |
 | `src/cli/Cli.ts` | 内核 | 终端输入与启动参数（Cli） | 64 | 64 | 0 |
 | `src/cli/CliOptions.ts` | 内核 | 终端输入与启动参数（CliOptions） | 44 | 57 | +7 |
@@ -71,7 +71,7 @@
 | `src/io/PreviewPage.ts` | 内核 | SVG 和命令文件读写或浏览器预览（PreviewPage） | 23 | 23 | 0 |
 | `src/io/PreviewScript.ts` | 内核 | SVG 和命令文件读写或浏览器预览（PreviewScript） | 130 | 130 | 0 |
 | `src/io/PreviewSnapshot.ts` | 内核 | SVG 和命令文件读写或浏览器预览（PreviewSnapshot） | 26 | 26 | 0 |
-| `src/io/SvgReader.ts` | 内核 | SVG 和命令文件读写或浏览器预览（SvgReader） | 132 | 135 | +3 |
+| `src/io/SvgReader.ts` | 内核 | SVG 和命令文件读写或浏览器预览（SvgReader） | 132 | 141 | +6 |
 | `src/io/SvgSerializer.ts` | 内核 | SVG 和命令文件读写或浏览器预览（SvgSerializer） | 33 | 34 | +1 |
 | `src/io/Translation.ts` | 内核 | SVG 和命令文件读写或浏览器预览（Translation） | 26 | 26 | 0 |
 | `src/io/XmlEscaper.ts` | 内核 | SVG 和命令文件读写或浏览器预览（XmlEscaper） | 15 | 15 | 0 |
@@ -89,7 +89,7 @@
 | `src/model/Numbers.ts` | 内核 | SVG 领域模型及注册接口（Numbers） | 28 | 28 | 0 |
 | `src/model/Rect.ts` | 内核 | SVG 领域模型及注册接口（Rect） | 37 | 37 | 0 |
 | `src/model/Shape.ts` | 内核 | SVG 领域模型及注册接口（Shape） | 92 | 96 | +5 |
-| `src/model/ShapeFactory.ts` | 内核 | SVG 领域模型及注册接口（ShapeFactory） | 49 | 61 | +11 |
+| `src/model/ShapeFactory.ts` | 内核 | SVG 领域模型及注册接口（ShapeFactory） | 49 | 65 | +11 |
 | `src/model/ShapeInput.ts` | 内核 | SVG 领域模型及注册接口（ShapeInput） | 6 | 6 | 0 |
 | `src/model/ShapeProvider.ts` | 内核 | SVG 领域模型及注册接口（ShapeProvider） | 0 | 12 | +1 |
 | `src/model/StructureEditor.ts` | 内核 | SVG 领域模型及注册接口（StructureEditor） | 75 | 76 | +1 |
@@ -125,9 +125,9 @@
 | 文件 | 非空物理行 |
 | --- | ---: |
 | `vscode-extension/src/SvgBadge.ts` | 13 |
-| `vscode-extension/src/SvgOutline.ts` | 35 |
+| `vscode-extension/src/SvgOutline.ts` | 39 |
 | `vscode-extension/src/SvgSymbolProvider.ts` | 18 |
 | `vscode-extension/src/extension.ts` | 9 |
-| `vscode-extension/src/test/SvgOutline.test.ts` | 22 |
-| `vscode-extension/src/test/WorkbenchCapture.ts` | 67 |
-| `vscode-extension/src/test/host.ts` | 82 |
+| `vscode-extension/src/test/SvgOutline.test.ts` | 30 |
+| `vscode-extension/src/test/WorkbenchCapture.ts` | 71 |
+| `vscode-extension/src/test/host.ts` | 87 |
