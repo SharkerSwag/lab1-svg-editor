@@ -1,73 +1,41 @@
-# Lab1 SVG 编辑器
+# SVG 编辑器 · Lab2 插件实践
 
-高级软件课程的个人 Lab。用 TypeScript 实现，通过命令行创建、编辑和保存 SVG，也可以同时打开浏览器看图。
+高级软件课程第 26 组的小组 Lab。项目包含 SVG 命令行编辑器的插件式重构、VSCode 扩展和 DeepSeek Harness 插件。
 
-仓库：[SharkerSwag/lab1-svg-editor](https://github.com/SharkerSwag/lab1-svg-editor) · 提交版本：[`final`](https://github.com/SharkerSwag/lab1-svg-editor/tree/final)
+**[Lab2 提交版本 `p2`](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2)** · [第 26 组讨论文档](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/discussion-26.md)
 
-## 运行
+| 部分 | 可以体验什么 | 入口 |
+| --- | --- | --- |
+| VSCode 扩展 | Explorer 给 SVG 文件加 `[]`，原生大纲可展开并跳转源码 | [安装与演示](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2/vscode-extension) · [运行截图](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/docs/images/vscode-svg-outline.png) |
+| SVG CLI 重构 | 通过插件增加 `box`、`stats`、`dir`、属性处理和结构树标签 | [架构与验收](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/README.md) |
+| DeepSeek Harness 插件 | `/svg-check` 检查粘贴的 SVG，统计元素和嵌套深度，报告重复 ID | [安装说明](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2/dsh-plugin) · [运行记录](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/dsh-runtime-demo.txt) |
 
-需要 Node.js 24 或更新版本，在工程目录执行：
+## 运行 Lab2 命令行编辑器
+
+在已克隆的仓库中使用 Node.js 24，检出课程提交版本并启用代码装配。
 
 ```powershell
+git switch --detach p2
 npm ci
-npm run cli
+npm run build
+node dist/src/main.js --code-plugins
 ```
 
-这是作业要求的 CLI，启动后输入 `init` 新建文档，输入 `help` 查看全部十九条命令。
-
-如果想边输入边看图，运行 `npm start`。Windows 也可以双击 `start-editor.cmd`。程序会打开流程图示例的副本和浏览器预览，首次保存需要指定自己的文件名。
-
-![运行界面](doc/live-preview.png)
-
-在 `npm start` 启动的 `svg>` 终端里逐行输入：
+进入 `svg>` 后可以体验创建复合图形、统计和撤销。
 
 ```text
-move node2 0 60
-set process-label text "处理数据 v2"
+init
+create box n1 120 100 160 60 "开始"
+set n1 fill #f5a623
+set n1 label "处理数据"
+tree
+stats
 undo
-redo
-save "我的图.svg"
+tree
 ```
 
-右侧节点会整体下移，文字随节点移动。undo/redo 可以撤销、恢复文字修改，save 将图片写入文件。预览自动更新，但不会替你保存，也不会影响撤销历史。
+配置装配使用 `node dist/src/main.js --config plugins.config.json`。在 `p2` 运行 `npm test` 检查 CLI，运行 `npm run verify:transcripts` 对照两种装配的会话输出。设计取舍、Git 差异和代码指标见 [CLI 验收文档](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/README.md)。
 
-## 其他启动方式
+## Lab1 个人作业
 
-| 用途 | 命令 |
-| --- | --- |
-| 打开已有 SVG 并预览 | `npm run cli -- --file "我的图.svg" --preview` |
-| 打开副本，另存新文件 | `npm run cli -- --copy "我的图.svg" --preview` |
-| 回放命令文件 | `npm run cli -- --script "命令.txt"` |
-| 查看启动参数 | `npm run cli -- --help` |
-
-加上 `--no-open` 可以只打印预览地址，不自动启动浏览器。命令文件按行执行，错误后继续处理，有错误时返回非零退出码；相对路径以终端的工作目录为准。
-
-## 使用时注意
-
-- 图形通过大小写敏感的 id 定位；带空格的文字和路径用双引号包裹。
-- read 后的无参数 save 写回读入路径。显式导出到其他文件不会改变这个默认路径；新文档第一次成功保存后才有默认路径。
-- 成功 init/read/save 或修改画布尺寸会清空撤销历史，这是作业规定。tree/show/help、查询画布和预览不影响历史。
-- 支持 VT 的终端可用 ↑/↓ 调出历史、Tab 补全命令名；简易终端逐行输入。
-- 有未保存内容时，第一次 Ctrl+C 会提醒保存，再次按下才放弃退出。EOF 直接退出，不自动保存。
-
-## 检查和示例
-
-```powershell
-npm run typecheck
-npm test
-npm run demo:svg
-npm run demo:full
-```
-
-`npm test` 包含 95 项测试。`demo:svg` 在 output/ 下生成修改前后的流程图；`demo:full` 回放题目会话，其中祖孙冲突和保存后 undo 是两条预期错误。
-
-已实现本阶段要求的十九条命令，以及 rect、circle、ellipse、line、text 和 g 六种图形。题目第 3 节和第 4.4 节明确将 box 与插件化列为后续阶段内容。外部 SVG 的导入约定写在实验报告里。
-
-## 文档
-
-- [实验报告：架构、过程记录、自查和质量保证](doc/README.md)
-- [十九条命令的动手验收](doc/动手验收.md)
-- [测试与运行记录](doc/verification.md)
-- [提交检查清单](doc/验收清单.md)
-
-提交日期：2026-10-24。课程平台要求上传一份含仓库地址的 README.md，可使用 doc/README.md；对应代码以远程 final 标签为准。
+原始 SVG 命令行编辑器与浏览器预览的提交版本是 [`final`](https://github.com/SharkerSwag/lab1-svg-editor/tree/final)。运行命令、示例和实验报告见 [Lab1 README](https://github.com/SharkerSwag/lab1-svg-editor/blob/final/README.md)。
