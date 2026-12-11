@@ -6,9 +6,9 @@
 
 | 部分 | 可以体验什么 | 入口 |
 | --- | --- | --- |
-| VSCode 扩展 | Explorer 给 SVG 文件加 `[]`，原生大纲可展开并跳转源码 | [安装与演示](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2/vscode-extension) · [运行截图](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/docs/images/vscode-svg-outline.png) |
+| VSCode 扩展 | Explorer 给 SVG 文件加 `[]`，原生大纲可展开并跳转源码 | [独立仓库](https://github.com/SharkerSwag/lab2-vscode-svg-outline) · [设计文档](https://github.com/SharkerSwag/lab2-vscode-svg-outline/blob/main/docs/design.md) |
 | SVG CLI 重构 | 通过插件增加 `box`、`stats`、`dir`、属性处理和结构树标签 | [架构与验收](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/README.md) |
-| DeepSeek Harness 插件 | `/svg-check` 检查粘贴的 SVG，统计元素和嵌套深度，报告重复 ID | [安装说明](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2/dsh-plugin) · [运行记录](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/dsh-runtime-demo.txt) |
+| DeepSeek Harness 插件 | `/svg-check` 检查粘贴的 SVG，统计元素和嵌套深度，报告重复 ID | [独立仓库](https://github.com/SharkerSwag/lab2-dsh-svg-check) · [设计文档](https://github.com/SharkerSwag/lab2-dsh-svg-check/blob/main/docs/design.md) |
 
 ## 运行 Lab2 命令行编辑器
 
