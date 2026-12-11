@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 26 组 · Lab2 讨论文档</title>
+<style>@page{size:A4;margin:0}*{box-sizing:border-box}html{color:#20252d;background:#e7edf4}
+body{margin:0;font:10.8pt/1.55 "Microsoft YaHei","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif}
+.sheet{background:#fff;position:relative;width:210mm;height:297mm;padding:15mm 15mm 17mm;margin:0 auto;break-after:page}
+.sheet:last-child{break-after:auto}.top{display:flex;justify-content:space-between;align-items:center;border-top:3px solid #4472c4;border-bottom:1px solid #d9e3ef;padding:2.6mm 0;color:#2c5d9f;font-weight:700;font-size:9pt}
+h1{font-size:25pt;line-height:1.22;margin:6mm 0 2.8mm;letter-spacing:-.35pt;color:#13294b}
+h2{font-size:14pt;margin:4.3mm 0 1.7mm;color:#163760}
+p{margin:1.8mm 0 2.7mm}.lead{font-size:12pt;color:#44546a;margin-bottom:3.5mm}
+table{width:100%;border-collapse:collapse;font-size:10pt;margin:2.4mm 0 3mm;table-layout:auto}
+th{text-align:left;background:#eaf1fc;color:#153b73;font-weight:700}
+td,th{padding:2.15mm 2.6mm;border-bottom:1px solid #dbe6f0;vertical-align:top}
+td:first-child{min-width:26mm}tr:nth-child(even) td{background:#f8fafd}
+a{color:#214f95;text-decoration:underline;text-underline-offset:2px}
+aside{border-left:3px solid #4472c4;background:#ebf2fc;padding:2.7mm 3.6mm;margin:3.8mm 0}
+aside strong{color:#173e76}aside p{margin:1.2mm 0 0}.fine,figcaption{font-size:8.6pt;color:#4a5b72}
+pre,code{font-family:Consolas,"Microsoft YaHei",monospace}code{font-size:.96em;color:#163e75;overflow-wrap:anywhere}
+pre{background:#eef3fa;color:#153358;border:1px solid #d8e4f0;padding:2mm 3mm;margin:2.2mm 0 3mm;font-size:9.55pt;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+.flow,.links{display:flex;align-items:center;gap:2.3mm;margin:3mm 0 4mm}.flow span{flex:1;padding:1.8mm 2mm;color:#194a89;background:#edf3fb;border:1px solid #cee0f1;border-radius:2px;text-align:center;font-size:9.2pt}.flow b{color:#4472c4}.links a{background:#edf3fb;padding:2.6mm 3.3mm}
+figure{margin:2.5mm 0 3mm}figure img{display:block;width:100%;max-height:102mm;object-fit:contain;background:#f4f7fb;border:1px solid #dbe4ee}figcaption{margin-top:1.2mm}
+.demo-results{display:grid;grid-template-columns:1fr;gap:1.6mm;margin:2mm 0 3mm}.demo-results img{max-width:151mm;max-height:34mm;object-fit:contain;object-position:left}
+.architecture{display:flex;gap:1.8mm;align-items:stretch;margin:3mm 0}
+.architecture>div:not(.bridge){flex:1;min-width:0;background:#edf3fb;border-top:2px solid #4472c4;padding:2.2mm 2.5mm;font-size:9.4pt}.architecture>div:nth-child(3){flex:1.2}.architecture span{display:block;margin-top:1mm}.architecture .bridge{flex:0 0 14mm;align-self:center;text-align:center;color:#214f95;font-size:8pt;font-weight:700}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:0 4mm}.qa p{margin:.7mm 0 2.2mm}.qa strong{color:#163760}
+.footer{position:absolute;left:15mm;right:15mm;bottom:9mm;display:flex;justify-content:space-between;border-top:1px solid #d9e3ef;padding-top:1.8mm;color:#596a80;font-size:8pt}
+@media screen{.sheet{margin:12px auto;box-shadow:0 2px 18px #30385528}}</style></head>
+<body>
+<section class="sheet" id="page-1"><header class="top"><span>高级软件课程 / LAB2</span><span>交付概览</span></header><main><h1>SVG 编辑器的插件化设计</h1><p class="lead">高级软件课程 Lab2 讨论文档 · 第 26 组</p>
+<p>Phase 1 已经支持 SVG 的创建、编辑、分组、读写和撤销。Phase 2 把可变化的功能移到插件接口上，用 <code>box</code> 验证图形、属性和树标签可以同时扩展。VSCode 和 DeepSeek Harness 两个插件分别展示了如何接入现有宿主。</p>
+<aside><strong>讨论的核心问题</strong><p>新增一种带标题的复合图形，能否只写新的插件代码？我们用从同一基线分出的两次接入提交，以及同一会话的字节对照来回答。</p></aside>
+<h2>按问题找页</h2>
+<table><thead><tr><th>页</th><th>内容</th><th>适合回答</th></tr></thead><tbody><tr><td><a href="#page-2">02</a></td><td>VSCode 扩展</td><td>宿主与扩展各自负责什么？装饰和适配落实在哪里？</td></tr><tr><td><a href="#page-3">03</a>–<a href="#page-4">04</a></td><td>SVG CLI 架构与插件装配</td><td>依赖方向是什么？两种装配怎么证明行为相同？</td></tr><tr><td><a href="#page-5">05</a>–<a href="#page-6">06</a></td><td>属性事务、复合图形与效果</td><td>失败如何回滚？性能和复杂度付出了什么代价？</td></tr><tr><td><a href="#page-7">07</a></td><td>DeepSeek Harness 插件</td><td>解决什么问题？如何演示正常和异常结果？</td></tr><tr><td><a href="#page-8">08</a></td><td>智能体协作与问答</td><td>智能体的假设如何被检查、修正和复验？</td></tr></tbody></table>
+<h2>三个交付入口</h2>
+<div class="links"><a href="https://github.com/SharkerSwag/lab1-svg-editor/tree/p2">SVG CLI · p2</a><a href="https://github.com/SharkerSwag/lab2-vscode-svg-outline">VSCode 扩展</a><a href="https://github.com/SharkerSwag/lab2-dsh-svg-check">DSH 插件</a></div>
+<p class="fine">Phase 1 对照基线为 <a href="https://github.com/SharkerSwag/lab1-svg-editor/tree/final">final</a>。本文可直接用于问答，所列链接指向代码、运行记录或可复现的检查步骤。</p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>01 / 08</span></footer></section>
+<section class="sheet" id="page-2"><header class="top"><span>高级软件课程 / LAB2</span><span>VSCode 扩展</span></header><main><h1>用宿主大纲呈现 SVG 源码</h1><p class="lead">扩展注册文件装饰和符号提供者，VSCode 负责调用、渲染和源码跳转。</p>
+<div class="flow"><span>Explorer / Outline</span><b>→</b><span>扩展注册</span><b>→</b><span>URI 或源文本</span><b>→</b><span>徽标或文档符号</span></div>
+<figure><img src="../docs/images/vscode-svg-outline.png" alt="真实 VSCode 中选择 rect#start 后定位第 3 行"><figcaption>开发宿主的实际界面。左侧 <code>rect#start</code> 已选中，右侧定位到源码第 3 行。普通文件和以 .svg 结尾的目录没有徽标。</figcaption></figure>
+<table><thead><tr><th>设计模式</th><th>在代码中的分工</th></tr></thead><tbody><tr><td>Decorator 的附加职责</td><td><code>SvgBadge</code> 查询 URI 和文件类型，再返回徽标。经典 Decorator 持有同接口的被包装对象，这里由宿主在 Explorer 行上合成扩展信息。</td></tr><tr><td>Adapter 的接口转换</td><td><code>SvgSymbolProvider</code> 把 XML 元素、嵌套和 UTF-16 范围转换为 <code>DocumentSymbol</code>，由 VSCode 负责点击跳转。</td></tr></tbody></table>
+<p>大纲沿用 Phase 1 的树遍历思路，但需要保留无 ID 元素和源范围。独立 SAX 解析器保留这些信息，不完整的 XML 返回空大纲，修复后重新生成。</p>
+<p>新增一类标记时，扩展文件装饰提供者的判定。新增大纲能力时，在语言选择器内注册符号提供者，按宿主约定返回 <code>DocumentSymbol</code>，并将注册对象加入 <code>context.subscriptions</code>。</p>
+<p class="fine"><a href="https://github.com/SharkerSwag/lab2-vscode-svg-outline/blob/main/docs/design.md">设计与复用分析</a> · <a href="https://github.com/SharkerSwag/lab2-vscode-svg-outline/blob/main/docs/images/vscode-svg-incomplete.png">不完整 XML 界面证据</a></p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>02 / 08</span></footer></section>
+<section class="sheet" id="page-3"><header class="top"><span>高级软件课程 / LAB2</span><span>SVG CLI 架构</span></header><main><h1>把实现选择集中到组合根</h1><p class="lead">命令执行、领域规则和文件读写仍分层。四种变化都通过公开接口注册。</p>
+<h2>Phase 1 · 内置实现</h2>
+<div class="flow"><span>CLI 输入</span><b>→</b><span>应用会话</span><b>→</b><span>命令与固定工厂</span><b>→</b><span>SVG 模型</span></div>
+<p>命令注册、Composite 图形树和快照撤销已有基础，图形工厂枚举内置类型，帮助另外维护命令清单。</p>
+<h2>Phase 2 · 依赖方向</h2>
+<div class="architecture"><div><strong>组合根 / 启动装配</strong><span>选插件、读配置、校验清单、发布注册</span></div><div class="bridge">注入实现<br>→</div><div><strong>CLI 内核</strong><span>输入 → 应用会话 → 命令 / 模型<br>SVG 读写与预览 → 模型</span></div><div class="bridge">实现接口<br>←</div><div><strong>独立插件</strong><span>图形、命令、属性处理和树标签依赖公开接口或领域模型</span></div></div>
+<table><thead><tr><th>扩展点</th><th>内核调用位置</th><th>实际实现</th></tr></thead><tbody><tr><td><code>ShapeProvider</code></td><td><code>ShapeFactory.create / fromSvg</code></td><td>带标记的 <code>box</code></td></tr><tr><td><code>Command</code></td><td><code>CommandRegistry</code></td><td><code>stats</code>、<code>dir</code></td></tr><tr><td><code>AttributeHandler</code></td><td><code>SetEdit.apply</code></td><td><code>box</code> 的 <code>fill</code> 和 <code>label</code></td></tr><tr><td><code>TreeDecorator</code></td><td><code>TreeRenderer.suffix</code></td><td><code>(box)</code> 和 <code>*</code></td></tr></tbody></table>
+<p class="fine"><a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/architecture.puml">重构前 PlantUML</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/architecture-phase2.puml">重构后 PlantUML</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/README.md">完整扩展点清单</a></p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>03 / 08</span></footer></section>
+<section class="sheet" id="page-4"><header class="top"><span>高级软件课程 / LAB2</span><span>SVG CLI 装配</span></header><main><h1>同一个插件，两条加载路径</h1><p class="lead">两种装配都经过同一套注册和清单校验。失败插件不留下半套能力。</p>
+<table><thead><tr><th>路径</th><th>由谁决定加载</th><th>接入 box 的运行代码改动</th></tr></thead><tbody><tr><td>A · 代码装配</td><td>组合根中的插件列表</td><td>新增 box 包，修改一个顶层装配文件</td></tr><tr><td>B · 配置装配</td><td><code>plugins.config.json</code></td><td>新增同一个 box 包，修改配置</td></tr></tbody></table>
+<h2>激活与发布</h2>
+<div class="flow"><span>识别入口</span><b>→</b><span>activate 暂存注册</span><b>→</b><span>查重并比较清单</span><b>→</b><span>整体发布</span></div>
+<p>缺少模块或默认导出、清单不符、重复名和激活异常各自报告。失败时丢掉当前插件的暂存注册，已经成功的插件继续可用。配置加载按 Node ESM 条件解析，并兼容相对目录入口。</p>
+<h2>用同一份输入验收</h2>
+<pre>node dist/src/main.js --code-plugins
+node dist/src/main.js --config plugins.config.json
+npm run verify:transcripts</pre>
+<p>回放基础编辑、box 和新增命令三组会话，比较完整输出及相关 SVG。另在禁用可选插件的模式下，与 <code>final</code> 生成的帮助、会话和 SVG 逐字节比较。验证 <code>dir</code> 时固定工作目录内容，捕获文件写到外部。</p>
+<aside><strong>问答时打开这两个提交</strong><p>两次展示从同一个接入前提交开始。先看文件差异，再验证既有内核、加载器和插件没有随接入修改。</p></aside>
+<p class="fine"><a href="https://github.com/SharkerSwag/lab1-svg-editor/commit/68043c8">A 接入提交</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/commit/4923856">B 接入提交</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/tree/p2/doc/transcript">回放输入与预期输出</a></p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>04 / 08</span></footer></section>
+<section class="sheet" id="page-5"><header class="top"><span>高级软件课程 / LAB2</span><span>SVG CLI 关键决策</span></header><main><h1>以 box 为例看领域行为和回滚</h1><p class="lead">普通 SVG 文件保留可渲染外观。插件负责解释复合图形特有的属性和读回规则。</p>
+<pre>create box n1 120 100 160 60 "开始"
+set n1 fill #f5a623
+set n1 label "处理数据"
+undo</pre>
+<table><thead><tr><th>决策</th><th>行为</th><th>取舍</th></tr></thead><tbody><tr><td>Composite 与类型标记</td><td>box 包含 <code>n1-rect</code> 和 <code>n1-label</code>，支持整体移动、缩放和嵌套。保存为 <code>&lt;g data-kind="box"&gt;</code>。</td><td>无插件时读成普通 <code>g</code>。已识别的 box 缺部件、部件类型错或 ID 重复时拒绝读入。</td></tr><tr><td>属性处理器</td><td><code>fill</code> 更新内部矩形，<code>label</code> 更新内部文字。零命中回默认白名单，多命中报错。</td><td>拒绝重叠处理器，避免安装顺序改变业务含义。</td></tr><tr><td>Command 与候选快照</td><td>在候选文档修改，成功时才提交内容和更新历史。失败丢弃候选，redo 直接恢复成功快照。</td><td>一次 set 是一个撤销单元。保留快照使回滚明确，大文档会付出复制与内存开销。</td></tr><tr><td>保存点与树标签</td><td>星号比较当前内容与最后保存或读入的版本，并传播到发生变化的祖先。</td><td>撤销回保存点时标记消失。两个标签只返回自己的后缀并按注册顺序组合。</td></tr></tbody></table>
+<aside><strong>现场可追问：处理器先改了矩形又抛错，会怎样？</strong><p>原文档没有收到候选修改。历史栈只在成功时更新，之前已经存在的 redo 仍然可以执行。</p></aside>
+<p class="fine"><a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/adr/01-attribute-transaction.md">属性事务 ADR</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/adr/02-box-persistence.md">复合图形读回 ADR</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/adr/03-tree-dirty.md">保存点 ADR</a></p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>05 / 08</span></footer></section>
+<section class="sheet" id="page-6"><header class="top"><span>高级软件课程 / LAB2</span><span>SVG CLI 验收</span></header><main><h1>用回归和性能数据说明设计效果</h1><p class="lead">功能、可扩展性和性能分别看不同证据。一次成功的演示只覆盖具体用例。</p>
+<table><thead><tr><th>验收项</th><th>实际证据</th></tr></thead><tbody><tr><td>兼容与插件失败隔离</td><td>112 项 CLI 测试通过；Phase 1 基线和 A/B 回放逐字节一致。</td></tr><tr><td>真实 SVG 检查</td><td>大纲 401 个节点、最深 6 层，节点范围均通过。DSH 有 400 个根下元素。CLI 拒绝未知图形后，仍可重做原有编辑。</td></tr><tr><td>dir 文件系统适配</td><td><code>DirCommand</code> 只依赖 <code>DirectoryAccess</code>。单元测试使用替身，端到端使用临时实际目录；两种方式得到相同排序。</td></tr></tbody></table>
+<h2>性能实测 · 保存后改一个叶子的树渲染</h2>
+<table><thead><tr><th>同一分组内的叶子数</th><th>优化前中位数</th><th>优化后中位数</th></tr></thead><tbody><tr><td>400</td><td>8.44 ms</td><td>2.84 ms</td></tr><tr><td>2,400</td><td>106.56 ms</td><td>12.33 ms</td></tr><tr><td>6,000</td><td>620.36 ms</td><td>27.47 ms</td></tr></tbody></table>
+<p class="fine">本机 Node.js，同一脚本，每档先预热 3 次，再测 9 次。时长包括树渲染与保存点标签，不代表未知 SVG 导入或整个 CLI 的性能。<a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/scripts/bench-tree.mjs">基准脚本</a></p>
+<p>每次树渲染将保存版本索引一次，再沿当前树一次判断并传播差异。容器内用 ID 集合做重复检查，避免复制大分组时对每个图形重扫同级数组。撤销继续保留快照事务。</p>
+<aside><strong>如何解读圈复杂度</strong><p>相对 <code>final</code>，内核增加 94，装配处增加 101，插件增加 120。约七成增量落在装配处和插件。内核仍承担扩展接口及兼容逻辑，新增 box 是否要求改内核，要看第 04 页的接入差异。</p></aside>
+<p class="fine"><a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/docs/metrics/README.md">Git 历史生成的分层指标</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/quality-review.md">工程复核记录</a></p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>06 / 08</span></footer></section>
+<section class="sheet" id="page-7"><header class="top"><span>高级软件课程 / LAB2</span><span>DeepSeek Harness 插件</span></header><main><h1>直接检查智能体生成的 SVG</h1><p class="lead">用户需要一个可复现的检查命令，快速确认结构和 ID，无需再次请求模型。</p>
+<div class="flow"><span>Web 命令输入</span><b>→</b><span>DSH 命令注册表</span><b>→</b><span>SvgCheck 解析</span><b>→</b><span>结构摘要与结果</span></div>
+<pre>/svg-check &lt;svg&gt;&lt;g&gt;&lt;rect id="r"/&gt;&lt;text&gt;标题&lt;/text&gt;&lt;/g&gt;&lt;/svg&gt;
+/svg-check &lt;svg&gt;&lt;g id="a"/&gt;&lt;path id="a"/&gt;&lt;/svg&gt;</pre>
+<table><thead><tr><th>演示场景</th><th>预期结果</th></tr></thead><tbody><tr><td>合法文档</td><td>3 个根下元素、最大深度 3，类型包括 <code>g</code>、<code>rect</code> 和 <code>text</code>，无重复 ID</td></tr><tr><td>重复 ID</td><td>返回错误结果，标出 <code>Duplicate IDs: a</code>，仍显示结构摘要</td></tr><tr><td>格式错误或超限</td><td>返回解析或长度提示。根元素深度为 1，计数仅含根以下元素</td></tr></tbody></table>
+<p>在 Web 输入框键入 <code>/svg-check</code>，选中菜单项后粘贴空格和 SVG，再发送。隔离 Web profile 中实测两条命令合计触发 0 次模型请求。</p>
+<figure><div class="demo-results"><img src="../docs/images/dsh-web-valid-svg.png" alt="真实 Web 界面显示 3 个根下元素、深度 3、无重复 ID"><img src="../docs/images/dsh-web-duplicate-ids.png" alt="真实 Web 界面标记失败，报告重复 ID a"></div><figcaption>打包装入 DeepSeek Harness 0.2.2-rc.5 后实际得到的两条回执。官方注册表另验证了注册、异常和卸载。</figcaption></figure>
+<p>宿主适配层负责注册，解析和统计可独立测试。命令只查看粘贴文本，拒绝 DTD，并限制输入大小。样式和图形渲染由 SVG 工具验证。</p>
+<p class="fine"><a href="https://github.com/SharkerSwag/lab2-dsh-svg-check/blob/main/docs/design.md">需求与设计</a> · <a href="https://github.com/SharkerSwag/lab2-dsh-svg-check/blob/main/docs/runtime-demo.txt">实际命令运行记录</a></p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>07 / 08</span></footer></section>
+<section class="sheet" id="page-8"><header class="top"><span>高级软件课程 / LAB2</span><span>智能体协作</span></header><main><h1>从实际问题出发组织问答</h1><p class="lead">用户提供课程规范、Phase 1 基线和真实 SVG。Codex 执行实现与复核。以下记录的是实际发生的检查和修正。</p>
+<table><thead><tr><th>初步假设</th><th>怎样检查</th><th>修正与证据</th></tr></thead><tbody><tr><td>从源码构造式就能确认命令</td><td>装配调整后，构造式不能代表实际命令集合</td><td>执行真实 CLI 的 help，并验证重复注册失败不影响调用和补全</td></tr><tr><td>原来的 Group 可以直接承担 box</td><td>追踪复制、移动和读回，发现普通 Group 会丢掉领域类型</td><td>用复合图形测试核对变换、快照和 SVG 往返</td></tr><tr><td>调用 import 足以确保 ESM 包兼容</td><td>构造只声明 <code>exports.import</code> 的临时包，复现解析失败</td><td>改成从配置目录按 ESM 规则解析，增加按包名回归</td></tr><tr><td>大样本慢可能是撤销快照造成</td><td>分开测了树渲染，确认同级扫描和逐行重复比较是瓶颈</td><td>在树渲染和容器查重处优化，保留了事务语义</td></tr></tbody></table>
+<h2>现场问答速查</h2>
+<div class="qa"><p><strong>新增插件凭什么说不改内核？</strong><br>指两次接入提交之后看运行代码变更，再对照两份会话。</p><p><strong>为什么不给 SVG 大纲直接复用 CLI 模型？</strong><br>大纲需要保留原始范围和无 ID 元素，CLI 模型会规范化并限制类型。</p><p><strong>为什么撤销回来星号会没？</strong><br>星号比较与保存点的内容差异。恢复相同内容后便没有差异。</p><p><strong>真实 SVG 能过大纲，为何 CLI 不导入？</strong><br>大纲读取结构；CLI 需要每种节点都有相应的编辑语义和提供者。</p></div>
+<p class="fine"><a href="https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/quality-review.md">复核证据</a> · <a href="https://github.com/SharkerSwag/lab1-svg-editor/tree/p2">提交版本</a> · <a href="https://github.com/SharkerSwag/lab2-vscode-svg-outline">VSCode 独立仓库</a> · <a href="https://github.com/SharkerSwag/lab2-dsh-svg-check">DSH 独立仓库</a></p></main><footer class="footer"><span>第 26 组 · Lab2 讨论文档</span><span>08 / 08</span></footer></section>
+</body></html>

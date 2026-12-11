@@ -1,6 +1,6 @@
 # Lab2 讨论文档 · 第 26 组
 
-讨论以问答为主。本文给出三部分的设计、取舍和运行证据。验收从 [p2 标签](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2) 开始，Phase 1 对照为 [final 标签](https://github.com/SharkerSwag/lab1-svg-editor/tree/final)。
+讨论以问答为主。本文给出三部分的设计、取舍和运行证据，适合检索和核查。另有 [按问题分页的 PDF](discussion-26.pdf) 可供阅读和现场展示。验收从 [p2 标签](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2) 开始，Phase 1 对照为 [final 标签](https://github.com/SharkerSwag/lab1-svg-editor/tree/final)。
 
 ## 1. VSCode 扩展用到了什么模式
 
@@ -32,7 +32,7 @@ Phase 1 的遍历思路可复用。CLI 为编辑服务，会补 id、建立索�
 
 **设计四：Decorator 和 Adapter。** 有保存点时，星号反映与保存内容的差异，并传播到祖先。撤销回保存点后消失；两个标签按注册顺序拼接。dir 的命令只依赖目录接口，真实和测试替身都走这个接口。目录读取成功或失败均与 SVG 状态和历史无关。
 
-**效果与代价。** 默认 19 条命令和六种图形的基线输出、帮助和生成的 SVG 保持一致。主要新增复杂度集中在插件选择、注册、契约及读回语义，详见 [Git 生成指标](../docs/metrics/README.md)。快照以复制成本换取简单的原子性，树标签逐行比较深层子树在大文档中也有成本。新插件扩展所需的变更位置通过 Git 差异验证，测试和指标分别提供行为与结构的证据。
+**效果与代价。** 默认 19 条命令和六种图形的基线输出、帮助和生成的 SVG 保持一致。主要新增复杂度集中在插件选择、注册、契约及读回语义，详见 [Git 生成指标](../docs/metrics/README.md)。快照简化了事务和撤销，但编辑大文档时仍需要复制。树标签已经从逐行重复比较改为每次渲染只建立一次差异索引。测试验证行为，Git 差异验证接入插件需要哪些代码变更。
 
 ## 3. DSH 插件的需求与演示
 
@@ -43,7 +43,9 @@ Phase 1 的遍历思路可复用。CLI 为编辑服务，会补 id、建立索�
 /svg-check <svg><g id="a"/><path id="a"/></svg>
 ```
 
-第一条得到 3 个根下元素、深度 3，第二条报告 `Duplicate IDs: a`。无效 XML 与超长输入会返回错误。它检查结构，不验证 SVG 样式或渲染。见 [DSH 独立仓库与安装说明](https://github.com/SharkerSwag/lab2-dsh-svg-check) 及 [官方 DSH 注册表运行记录](dsh-runtime-demo.txt)。
+在 DSH Web 输入框里键入 `/svg-check`，选中菜单项，粘贴空格和 SVG 后发送。第一条得到 3 个根下元素、深度 3，第二条报告 `Duplicate IDs: a`。在安装了打包产物的隔离 Web profile 中，两条都实际返回了预期结果，合计触发 0 次模型请求。无效 XML 与超长输入会返回错误。样式和渲染由 SVG 工具验证。
+
+[菜单截图](https://github.com/SharkerSwag/lab2-dsh-svg-check/blob/main/docs/web-command-menu.png) · [正常结果](https://github.com/SharkerSwag/lab2-dsh-svg-check/blob/main/docs/web-valid-svg.png) · [重复 ID 结果](https://github.com/SharkerSwag/lab2-dsh-svg-check/blob/main/docs/web-duplicate-ids.png) · [官方命令注册表运行记录](dsh-runtime-demo.txt)
 
 ## 4. 与智能体协作的经验
 
@@ -59,3 +61,5 @@ Phase 1 的遍历思路可复用。CLI 为编辑服务，会补 id、建立索�
 可以在问答时直接打开接入 diff，或者运行 `npm run verify:transcripts`。设计决策及其局限在 [四条 ADR](adr/) 中逐项记录。
 
 后续复核单独检查了包解析、读回报错和插件拆仓的可复现性，并用用户提供的真实 SVG 交叉核对大纲范围和 DSH 计数，见 [工程复核与验收](quality-review.md)。
+
+性能复核把树渲染与编辑操作分开测，发现逐行重复比较及容器同级查重是宽分组的开销来源。用每次渲染一次差异判断和容器 ID 索引优化后，6,000 叶子基准的本机中位数由 620.36 ms 降到 27.47 ms。保留候选快照和原有撤销语义。最终 112 项测试和三组双装配会话对照均通过。

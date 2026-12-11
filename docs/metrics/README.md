@@ -1,14 +1,14 @@
 # CLI 重构指标
 
-基线 `final` 对应 `ce6650bfb750ee435a175ba92799d6802c46e7d6`。目标提交的 CLI 源码树为 `5e61c2115fa70bb0513becd43cdbf3d15fcf7ee4`。
+基线 `final` 对应 `ce6650bfb750ee435a175ba92799d6802c46e7d6`。目标提交的 CLI 源码树为 `1d42ba05334031c42487786496af1ea26c3e97b7`。
 
 数据来自指定 Git 提交中的源文件。行数统计非空物理行，包含注释。圈复杂度给每个文件和每个有方法体或函数体的可执行单元各计 1，在此基础上按条件、循环、非 default case、catch、三元和短路运算各加 1。依赖、构建产物、测试和文档不计入 CLI。
 
 | 类别 | 基线行数 | 目标行数 | 行数增量 | 基线圈复杂度 | 目标圈复杂度 | 圈复杂度增量 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 内核 | 1995 | 2202 | +207 | 651 | 745 | +94 |
+| 内核 | 1995 | 2210 | +215 | 651 | 745 | +94 |
 | 装配处 | 85 | 348 | +263 | 17 | 118 | +101 |
-| 插件 | 0 | 314 | +314 | 0 | 109 | +109 |
+| 插件 | 0 | 348 | +348 | 0 | 120 | +120 |
 
 ## CLI 文件与职责
 
@@ -56,7 +56,7 @@
 | `src/commands/ShowCommand.ts` | 内核 | CLI 命令及编辑和渲染流程（ShowCommand） | 24 | 24 | 0 |
 | `src/commands/SnapshotEdit.ts` | 内核 | CLI 命令及编辑和渲染流程（SnapshotEdit） | 29 | 30 | +1 |
 | `src/commands/TreeCommand.ts` | 内核 | CLI 命令及编辑和渲染流程（TreeCommand） | 15 | 14 | 0 |
-| `src/commands/TreeDecorator.ts` | 内核 | CLI 命令及编辑和渲染流程（TreeDecorator） | 0 | 12 | +1 |
+| `src/commands/TreeDecorator.ts` | 内核 | CLI 命令及编辑和渲染流程（TreeDecorator） | 0 | 14 | +1 |
 | `src/commands/TreeRenderer.ts` | 内核 | CLI 命令及编辑和渲染流程（TreeRenderer） | 19 | 46 | +16 |
 | `src/commands/UndoCommand.ts` | 内核 | CLI 命令及编辑和渲染流程（UndoCommand） | 13 | 13 | 0 |
 | `src/commands/UndoableEdit.ts` | 内核 | CLI 命令及编辑和渲染流程（UndoableEdit） | 4 | 4 | 0 |
@@ -82,13 +82,13 @@
 | `src/model/DocumentStorage.ts` | 内核 | SVG 领域模型及注册接口（DocumentStorage） | 6 | 6 | 0 |
 | `src/model/DocumentView.ts` | 内核 | SVG 领域模型及注册接口（DocumentView） | 7 | 7 | 0 |
 | `src/model/Ellipse.ts` | 内核 | SVG 领域模型及注册接口（Ellipse） | 35 | 35 | 0 |
-| `src/model/Group.ts` | 内核 | SVG 领域模型及注册接口（Group） | 42 | 53 | +7 |
+| `src/model/Group.ts` | 内核 | SVG 领域模型及注册接口（Group） | 42 | 56 | +6 |
 | `src/model/Line.ts` | 内核 | SVG 领域模型及注册接口（Line） | 35 | 35 | 0 |
 | `src/model/LoadedDocument.ts` | 内核 | SVG 领域模型及注册接口（LoadedDocument） | 5 | 5 | 0 |
 | `src/model/NamedRegistry.ts` | 内核 | SVG 领域模型及注册接口（NamedRegistry） | 0 | 19 | +10 |
 | `src/model/Numbers.ts` | 内核 | SVG 领域模型及注册接口（Numbers） | 28 | 28 | 0 |
 | `src/model/Rect.ts` | 内核 | SVG 领域模型及注册接口（Rect） | 37 | 37 | 0 |
-| `src/model/Shape.ts` | 内核 | SVG 领域模型及注册接口（Shape） | 92 | 96 | +5 |
+| `src/model/Shape.ts` | 内核 | SVG 领域模型及注册接口（Shape） | 92 | 99 | +6 |
 | `src/model/ShapeFactory.ts` | 内核 | SVG 领域模型及注册接口（ShapeFactory） | 49 | 65 | +11 |
 | `src/model/ShapeInput.ts` | 内核 | SVG 领域模型及注册接口（ShapeInput） | 6 | 6 | 0 |
 | `src/model/ShapeProvider.ts` | 内核 | SVG 领域模型及注册接口（ShapeProvider） | 0 | 12 | +1 |
@@ -111,12 +111,12 @@
 | `src/plugins/shape-box/BoxAttributes.ts` | 插件 | 独立插件实现（BoxAttributes） | 0 | 22 | +7 |
 | `src/plugins/shape-box/BoxPlugin.ts` | 插件 | 独立插件实现（BoxPlugin） | 0 | 12 | +2 |
 | `src/plugins/shape-box/BoxProvider.ts` | 插件 | 独立插件实现（BoxProvider） | 0 | 25 | +3 |
-| `src/plugins/shape-box/BoxTypeLabel.ts` | 插件 | 独立插件实现（BoxTypeLabel） | 0 | 7 | +4 |
+| `src/plugins/shape-box/BoxTypeLabel.ts` | 插件 | 独立插件实现（BoxTypeLabel） | 0 | 7 | +3 |
 | `src/plugins/shape-box/index.ts` | 插件 | 独立插件实现（index） | 0 | 4 | +1 |
 | `src/plugins/stats/StatsCommand.ts` | 插件 | 独立插件实现（StatsCommand） | 0 | 29 | +10 |
 | `src/plugins/stats/StatsPlugin.ts` | 插件 | 独立插件实现（StatsPlugin） | 0 | 8 | +2 |
 | `src/plugins/stats/index.ts` | 插件 | 独立插件实现（index） | 0 | 4 | +1 |
-| `src/plugins/tree-star/ModifiedStar.ts` | 插件 | 独立插件实现（ModifiedStar） | 0 | 18 | +13 |
+| `src/plugins/tree-star/ModifiedStar.ts` | 插件 | 独立插件实现（ModifiedStar） | 0 | 52 | +25 |
 | `src/plugins/tree-star/TreeStarPlugin.ts` | 插件 | 独立插件实现（TreeStarPlugin） | 0 | 8 | +2 |
 | `src/plugins/tree-star/index.ts` | 插件 | 独立插件实现（index） | 0 | 4 | +1 |
 
