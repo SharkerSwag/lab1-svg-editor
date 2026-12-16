@@ -2,7 +2,7 @@
 
 高级软件课程第 26 组的小组 Lab。项目包含 SVG 命令行编辑器的插件式重构、VSCode 扩展和 DeepSeek Harness 插件。
 
-**[Lab2 提交版本 `p2`](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2)** · [第 26 组讨论文档](https://github.com/SharkerSwag/lab1-svg-editor/blob/p2/doc/discussion-26.md)
+**[Lab2 提交版本 `p2`](https://github.com/SharkerSwag/lab1-svg-editor/tree/p2)** · [讨论报告 PDF](doc/discussion-26.pdf) · [在线阅读](doc/discussion-26.md)
 
 | 部分 | 可以体验什么 | 入口 |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 
 ## 运行 Lab2 命令行编辑器
 
-在已克隆的仓库中使用 Node.js 24，检出课程提交版本并启用代码装配。
+使用 Node.js 24。在仓库根目录执行以下命令，检出课程提交版本并启用代码装配。
 
 ```powershell
 git switch --detach p2
