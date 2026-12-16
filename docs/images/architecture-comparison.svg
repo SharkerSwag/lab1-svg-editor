@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="648" viewBox="0 0 1080 648" role="img" aria-labelledby="title desc">
+  <title id="title">SVG 编辑器重构前后的图形创建与读回依赖</title>
+  <desc id="desc">两版的 CreateCommand 和 SvgReader 都依赖 ShapeFactory。第一阶段工厂直接构造六种图形。第二阶段工厂依赖 ShapeProvider 接口，RectProvider 和 BoxProvider 等实现该接口。</desc>
+  <defs>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle; fill: #1b3856; font-size: 22px; }
+      .heading { font-size: 26px; font-weight: bold; }
+      .code { font-family: Consolas, monospace; font-size: 24px; font-weight: bold; }
+      .hint { font-size: 21px; fill: #465d72; }
+      .node { fill: #fff; stroke: #9aafc3; stroke-width: 1.8; }
+      .factory { fill: #e2ecf8; stroke: #6689b2; stroke-width: 2; }
+      .contract { fill: #dcf2eb; stroke: #347966; stroke-width: 2; }
+      .link { fill: none; stroke: #415d78; stroke-width: 2.5; marker-end: url(#arrow); }
+      .implements { fill: none; stroke: #347966; stroke-width: 2.5; stroke-dasharray: 8 5; marker-end: url(#triangle); }
+    </style>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 9 8">
+      <path d="M0 0 L9 4 L0 8 Z" fill="#415d78"/>
+    </marker>
+    <marker id="triangle" markerWidth="17" markerHeight="17" refX="15" refY="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L15 8 L1 15 Z" fill="#fff" stroke="#347966" stroke-width="1.8"/>
+    </marker>
+    <g id="inputs">
+      <rect class="node" x="22" y="86" width="230" height="64" rx="5"/>
+      <rect class="node" x="270" y="86" width="230" height="64" rx="5"/>
+      <text class="code" x="137" y="126">CreateCommand</text>
+      <text class="code" x="385" y="126">SvgReader</text>
+      <path class="link" d="M137 150 V217"/>
+      <path class="link" d="M385 150 V217"/>
+      <text class="hint" x="193" y="190">创建</text>
+      <text class="hint" x="329" y="190">读回</text>
+      <rect class="factory" x="74" y="218" width="374" height="98" rx="5"/>
+      <text class="code" x="261" y="257">ShapeFactory</text>
+    </g>
+  </defs>
+  <rect width="522" height="648" fill="#f3f6fa" rx="8"/>
+  <rect x="558" width="522" height="648" fill="#f3f6fa" rx="8"/>
+  <g>
+    <text class="heading" x="261" y="48">重构前 · 工厂决定具体类型</text>
+    <use href="#inputs"/>
+    <text x="261" y="292">按类型名进入 switch 分支</text>
+    <path class="link" d="M261 316 V405"/>
+    <text class="hint" x="332" y="368">直接构造</text>
+    <rect class="node" x="44" y="406" width="434" height="192" rx="5"/>
+    <text x="261" y="454">内置图形类</text>
+    <text class="code" x="261" y="508">Rect · Circle · Ellipse</text>
+    <text class="code" x="261" y="552">Line · Text · Group</text>
+  </g>
+  <g transform="translate(558 0)">
+    <text class="heading" x="261" y="48">重构后 · 插件实现图形接口</text>
+    <use href="#inputs"/>
+    <text x="261" y="292">按类型名查注册表</text>
+    <path class="link" d="M261 316 V384"/>
+    <text class="hint" x="310" y="358">依赖</text>
+    <rect class="contract" x="74" y="385" width="374" height="65" rx="5"/>
+    <text class="code" x="261" y="426">ShapeProvider</text>
+    <path class="implements" d="M137 533 V451"/>
+    <path class="implements" d="M385 533 V451"/>
+    <text class="hint" x="261" y="500">实现接口</text>
+    <rect class="node" x="22" y="534" width="230" height="64" rx="5"/>
+    <rect class="node" x="270" y="534" width="230" height="64" rx="5"/>
+    <text class="code" x="137" y="574">RectProvider</text>
+    <text class="code" x="385" y="574">BoxProvider</text>
+  </g>
+</svg>
